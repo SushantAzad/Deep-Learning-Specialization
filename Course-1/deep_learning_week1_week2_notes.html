@@ -1,0 +1,1272 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#1a1916;--ink2:#44433e;--ink3:#7a7870;
+    --page:#fdfcf8;--page2:#f4f2ec;--page3:#eae7de;
+    --accent:#c8401a;--accent2:#1a5c8c;--accent3:#2e7d4f;
+    --yellow:#f5e642;--amber:#e8940a;
+    --border:#d4d0c4;
+    --mono:'JetBrains Mono',monospace;
+    --serif:'Lora',serif;
+    --head:'Syne',sans-serif;
+  }
+  body{background:var(--page3);font-family:var(--serif);color:var(--ink);line-height:1.7}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+  /* NAV */
+  .toc{background:var(--ink);color:#f0ede4;padding:1.5rem 2rem;position:sticky;top:0;z-index:100;display:flex;gap:0;overflow-x:auto;border-bottom:3px solid var(--accent)}
+  .toc a{color:#c8c4b4;text-decoration:none;font-family:var(--head);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.4rem .9rem;border-radius:4px;white-space:nowrap;transition:all .15s}
+  .toc a:hover,.toc a.active{background:var(--accent);color:#fff}
+
+  /* HERO */
+  .hero{background:var(--ink);color:#f0ede4;padding:3rem 2rem 2.5rem;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;right:-60px;top:-60px;width:320px;height:320px;border:60px solid rgba(200,64,26,.15);border-radius:50%}
+  .hero::after{content:'';position:absolute;right:80px;bottom:-80px;width:200px;height:200px;border:40px solid rgba(26,92,140,.12);border-radius:50%}
+  .hero-tag{font-family:var(--head);font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem}
+  .hero h1{font-family:var(--head);font-size:2.6rem;font-weight:800;line-height:1.1;margin-bottom:.75rem;position:relative}
+  .hero p{font-size:1rem;color:#a8a49a;max-width:560px;position:relative}
+  .hero-chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.25rem;position:relative}
+  .chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#c8c4b4;padding:.25rem .7rem;border-radius:20px;font-family:var(--head);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+
+  /* SECTIONS */
+  .section{padding:2.5rem 2rem;max-width:900px;margin:0 auto}
+  .section-header{display:flex;align-items:flex-start;gap:1rem;margin-bottom:2rem;padding-bottom:1rem;border-bottom:2px solid var(--border)}
+  .section-num{font-family:var(--head);font-size:3rem;font-weight:800;color:var(--border);line-height:1;flex-shrink:0}
+  .section-meta{flex:1}
+  .section-label{font-family:var(--head);font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ink3);margin-bottom:.25rem}
+  .section h2{font-family:var(--head);font-size:1.7rem;font-weight:700;color:var(--ink);line-height:1.2}
+
+  /* CARDS */
+  .card{background:var(--page);border:1px solid var(--border);border-radius:8px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+  .card.accent{border-left:4px solid var(--accent);border-radius:0 8px 8px 0}
+  .card.blue{border-left:4px solid var(--accent2);border-radius:0 8px 8px 0}
+  .card.green{border-left:4px solid var(--accent3);border-radius:0 8px 8px 0}
+  .card.yellow{background:#fffde8;border-left:4px solid var(--amber);border-radius:0 8px 8px 0}
+  .card h3{font-family:var(--head);font-size:1rem;font-weight:700;margin-bottom:.6rem;color:var(--ink)}
+  .card h4{font-family:var(--head);font-size:.85rem;font-weight:600;color:var(--ink2);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.06em}
+  .card p,.card li{font-size:.95rem;color:var(--ink2);line-height:1.75}
+  .card ul,.card ol{padding-left:1.25rem}
+  .card li{margin-bottom:.3rem}
+
+  /* ANALOGY BOX */
+  .analogy{background:var(--page2);border:1px dashed var(--border);border-radius:8px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;position:relative}
+  .analogy::before{content:'ANALOGY';font-family:var(--head);font-size:9px;font-weight:700;letter-spacing:.15em;color:var(--amber);position:absolute;top:.7rem;right:1rem}
+  .analogy p{font-size:.95rem;font-style:italic;color:var(--ink2)}
+
+  /* CODE */
+  .code-block{background:#1a1916;border-radius:8px;padding:1.25rem 1.5rem;margin:1rem 0;overflow-x:auto}
+  .code-block pre{font-family:var(--mono);font-size:.82rem;line-height:1.65;color:#d4d0c4;white-space:pre}
+  .code-tag{font-family:var(--head);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem;display:block}
+  .c-kw{color:#e06c75}
+  .c-fn{color:#61afef}
+  .c-str{color:#98c379}
+  .c-num{color:#e5c07b}
+  .c-cm{color:#5c6370;font-style:italic}
+
+  /* FORMULA */
+  .formula{background:var(--page2);border-radius:6px;padding:.75rem 1rem;font-family:var(--mono);font-size:.9rem;color:var(--accent2);text-align:center;margin:.75rem 0;border:1px solid var(--border)}
+
+  /* INTERVIEW Q */
+  .iq-list{list-style:none;padding:0}
+  .iq-list li{background:var(--page);border:1px solid var(--border);border-radius:6px;padding:.9rem 1.1rem;margin-bottom:.6rem;display:flex;gap:.75rem;align-items:flex-start}
+  .iq-num{background:var(--accent);color:#fff;font-family:var(--head);font-size:.75rem;font-weight:700;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.1rem}
+  .iq-q{font-size:.92rem;color:var(--ink2);font-weight:400}
+
+  /* KEY MEMORY BOX */
+  .memory{background:var(--ink);color:#f0ede4;border-radius:10px;padding:1.75rem 2rem;margin-top:2rem}
+  .memory h3{font-family:var(--head);font-size:1.1rem;font-weight:700;color:var(--accent);margin-bottom:1rem;letter-spacing:.06em;text-transform:uppercase}
+  .memory ul{list-style:none;padding:0}
+  .memory li{padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:.92rem;color:#c8c4b4;display:flex;gap:.75rem}
+  .memory li::before{content:'→';color:var(--accent);flex-shrink:0;font-weight:700}
+  .memory li:last-child{border-bottom:none}
+
+  /* SHORTCUT TABLE */
+  .shortcut-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:1rem 0}
+  .shortcut-table th{background:var(--page2);font-family:var(--head);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:.6rem .9rem;text-align:left;border-bottom:2px solid var(--border);color:var(--ink2)}
+  .shortcut-table td{padding:.6rem .9rem;border-bottom:1px solid var(--border);color:var(--ink2);vertical-align:top}
+  .shortcut-table td:first-child{font-family:var(--mono);font-size:.82rem;color:var(--accent2);white-space:nowrap}
+  .shortcut-table tr:hover td{background:var(--page2)}
+
+  /* GRID */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem}
+  @media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+
+  /* DIVIDER */
+  .divider{border:none;border-top:1px solid var(--border);margin:2rem 0}
+
+  /* TABS */
+  .tab-bar{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+  .tab-btn{font-family:var(--head);font-size:.8rem;font-weight:600;letter-spacing:.05em;padding:.4rem .9rem;border-radius:4px;border:1px solid var(--border);background:var(--page2);color:var(--ink2);cursor:pointer;transition:all .15s;text-transform:uppercase}
+  .tab-btn.on{background:var(--ink);color:#f0ede4;border-color:var(--ink)}
+  .tab-pane{display:none}.tab-pane.on{display:block}
+
+  /* BADGE */
+  .badge{display:inline-block;font-family:var(--head);font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:.15rem .55rem;border-radius:3px;margin-right:.4rem}
+  .badge-r{background:#fde8e4;color:var(--accent)}
+  .badge-b{background:#e4eef8;color:var(--accent2)}
+  .badge-g{background:#e4f4eb;color:var(--accent3)}
+
+  /* PAGE SEPARATOR */
+  .page-sep{background:var(--page3);padding:1rem 2rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);text-align:center;font-family:var(--head);font-size:.75rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);max-width:100%;margin:0}
+
+  p+p{margin-top:.6rem}
+  strong{color:var(--ink);font-weight:600}
+</style>
+
+<h2 class="sr-only">Deep Learning Specialization Study Notes: Week 1 and Week 2 — Neural Networks, Logistic Regression, Gradient Descent, Vectorization</h2>
+
+<nav class="toc" aria-label="Section navigation">
+  <a href="#s1" onclick="nav(this)">1. Intro to DL</a>
+  <a href="#s2" onclick="nav(this)">2. Neural Networks</a>
+  <a href="#s3" onclick="nav(this)">3. Supervised Learning</a>
+  <a href="#s4" onclick="nav(this)">4. Notations</a>
+  <a href="#s5" onclick="nav(this)">5. Binary Classification</a>
+  <a href="#s6" onclick="nav(this)">6. Logistic Regression</a>
+  <a href="#s7" onclick="nav(this)">7. Cost Function</a>
+  <a href="#s8" onclick="nav(this)">8. Gradient Descent</a>
+  <a href="#s9" onclick="nav(this)">9. Computation Graph</a>
+  <a href="#s10" onclick="nav(this)">10. Vectorization</a>
+  <a href="#s11" onclick="nav(this)">11. Implementation</a>
+  <a href="#s12" onclick="nav(this)">12. Key Memory</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Deep Learning Specialization · Course 1</div>
+  <h1>Neural Networks &amp;<br>Deep Learning</h1>
+  <p>Complete study notes for Weeks 1 &amp; 2. Covers introduction to deep learning, neural network basics, logistic regression as a neural network, gradient descent, derivatives, computation graphs, and vectorization.</p>
+  <div class="hero-chips">
+    <span class="chip">Andrew Ng · deeplearning.ai</span>
+    <span class="chip">Week 1: Introduction</span>
+    <span class="chip">Week 2: NN Programming</span>
+    <span class="chip">Interview Ready</span>
+  </div>
+</div>
+
+<!-- ============================================================ SECTION 1 -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-meta">
+      <div class="section-label">Week 1 · Introduction</div>
+      <h2>Why Deep Learning? Why Now?</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>The Core Idea</h3>
+    <p>Deep learning is a subset of machine learning that uses layered neural networks to learn from data. Andrew Ng describes AI as <strong>"the new electricity"</strong> — just as electricity transformed every industry in the 20th century, AI and deep learning are doing the same today. The reason deep learning is surging now comes down to three factors working together: <strong>data, computation, and better algorithms</strong>.</p>
+  </div>
+
+  <div class="analogy">
+    <p>Think of it like baking bread. Traditional machine learning is following a fixed recipe. Deep learning is having a system that tastes the bread, figures out what went wrong, and rewrites the recipe on its own — and gets dramatically better with more tasting (data) and a faster kitchen (computation).</p>
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <h4>Data</h4>
+      <p>More labelled data (m examples of x, y pairs) means better model performance. Traditional algorithms plateau. Large neural networks keep improving.</p>
+    </div>
+    <div class="card">
+      <h4>Computation</h4>
+      <p>GPUs allow matrix operations at massive scale. What used to take a month now takes 10 minutes. Faster iteration = faster progress.</p>
+    </div>
+    <div class="card">
+      <h4>Algorithms</h4>
+      <p>Switching from sigmoid to ReLU activation was a key breakthrough. ReLU eliminates the vanishing gradient problem, making deep networks trainable.</p>
+    </div>
+  </div>
+
+  <div class="card blue">
+    <h3>Performance vs Data Scale</h3>
+    <p>This is one of the most important charts in all of deep learning. Traditional algorithms (SVM, logistic regression) plateau quickly as data grows. Small NNs improve slightly more. But <strong>large neural networks keep improving</strong> as you add more data. This is why big data and deep learning are so tightly coupled.</p>
+    <br>
+    <svg width="100%" viewBox="0 0 580 220" role="img">
+      <title>Performance vs Amount of Data — comparing Traditional ML to Large Neural Networks</title>
+      <desc>Chart showing that large neural networks outperform traditional ML when data is large, while all models perform similarly on small datasets.</desc>
+      <defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <!-- Axes -->
+      <line x1="60" y1="20" x2="60" y2="185" stroke="var(--ink3)" stroke-width="1" marker-end="url(#arr2)"/>
+      <line x1="60" y1="185" x2="545" y2="185" stroke="var(--ink3)" stroke-width="1" marker-end="url(#arr2)"/>
+      <text font-family="'Syne',sans-serif" font-size="11" fill="var(--ink3)" x="55" y="105" text-anchor="middle" transform="rotate(-90,55,105)">Performance</text>
+      <text font-family="'Syne',sans-serif" font-size="11" fill="var(--ink3)" x="310" y="200" text-anchor="middle">Amount of Data (m)</text>
+      <!-- Traditional ML — plateau -->
+      <path d="M70,175 Q140,120 240,100 Q320,90 540,89" fill="none" stroke="#e06c75" stroke-width="2"/>
+      <text font-family="'Syne',sans-serif" font-size="10" fill="#e06c75" x="542" y="87">Traditional ML</text>
+      <!-- Small NN -->
+      <path d="M70,175 Q140,110 240,85 Q340,68 540,60" fill="none" stroke="#e8940a" stroke-width="2"/>
+      <text font-family="'Syne',sans-serif" font-size="10" fill="#e8940a" x="542" y="58">Small NN</text>
+      <!-- Medium NN -->
+      <path d="M70,175 Q140,105 240,72 Q350,48 540,33" fill="none" stroke="#61afef" stroke-width="2"/>
+      <text font-family="'Syne',sans-serif" font-size="10" fill="#61afef" x="542" y="31">Medium NN</text>
+      <!-- Large NN -->
+      <path d="M70,175 Q130,100 240,58 Q360,26 540,10" fill="none" stroke="#2e7d4f" stroke-width="2.5"/>
+      <text font-family="'Syne',sans-serif" font-size="10" fill="#2e7d4f" font-weight="600" x="542" y="10">Large NN</text>
+      <!-- Annotation -->
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="70" y="175">small data</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="490" y="175">big data</text>
+    </svg>
+    <p style="font-size:.82rem;color:var(--ink3);margin-top:.5rem">With small datasets, ordering matters less. With large datasets, large NNs dominate.</p>
+  </div>
+
+  <div class="card yellow">
+    <h3>The Idea → Code → Experiment Cycle</h3>
+    <p>Deep learning progress is driven by how quickly you can iterate. If your experiment loop is 10 minutes instead of 1 month, you can test 5,000 ideas in the same time. Better computation compresses this cycle, which is why faster hardware directly accelerates research.</p>
+  </div>
+</div>
+
+<div class="page-sep">Week 1 · Neural Networks</div>
+
+<!-- ============================================================ SECTION 2 -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div class="section-meta">
+      <div class="section-label">Week 1</div>
+      <h2>What is a Neural Network?</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>The Single Neuron</h3>
+    <p>A single neuron takes an input x, multiplies it by a weight, adds a bias, then passes it through an activation function to produce an output y. The simplest neural network is just one neuron. In the housing price example, input is house size (x), the neuron computes something like price = max(0, wx + b), and the output is price (y). The activation function used here is <strong>ReLU (Rectified Linear Unit)</strong> — output is 0 for negative inputs and linear for positive inputs. Price can never be negative, which is exactly what ReLU captures.</p>
+  </div>
+
+  <div class="analogy">
+    <p>A single neuron is like a single employee doing one job: they take raw material in (size of house), do one calculation (scale it by some factor), and pass the result out. A neural network is a company of employees — each layer is a department, each neuron is a worker. The company takes inputs and produces a final decision.</p>
+  </div>
+
+  <!-- NN Diagram -->
+  <svg width="100%" viewBox="0 0 680 340" role="img" style="margin:1rem 0">
+    <title>Neural Network Architecture for Housing Price Prediction</title>
+    <desc>Input layer with 4 features feeding into a hidden layer of 3 neurons, connecting to an output neuron that predicts price.</desc>
+    <defs><marker id="arrNN" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+    <!-- Input Layer Label -->
+    <text font-family="'Syne',sans-serif" font-size="11" font-weight="700" fill="var(--ink3)" x="80" y="25" text-anchor="middle" letter-spacing=".06em">INPUT LAYER</text>
+    <!-- Hidden Layer Label -->
+    <text font-family="'Syne',sans-serif" font-size="11" font-weight="700" fill="var(--ink3)" x="340" y="25" text-anchor="middle" letter-spacing=".06em">HIDDEN LAYER</text>
+    <!-- Output Label -->
+    <text font-family="'Syne',sans-serif" font-size="11" font-weight="700" fill="var(--ink3)" x="560" y="25" text-anchor="middle" letter-spacing=".06em">OUTPUT</text>
+
+    <!-- Input nodes -->
+    <g>
+      <circle cx="80" cy="80" r="26" fill="#e4eef8" stroke="#1a5c8c" stroke-width="1.5"/>
+      <text font-family="'Lora',serif" font-size="10" fill="#1a5c8c" x="80" y="76" text-anchor="middle">size</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c8c" x="80" y="89" text-anchor="middle">x₁</text>
+
+      <circle cx="80" cy="155" r="26" fill="#e4eef8" stroke="#1a5c8c" stroke-width="1.5"/>
+      <text font-family="'Lora',serif" font-size="9" fill="#1a5c8c" x="80" y="151" text-anchor="middle">#bedrms</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c8c" x="80" y="164" text-anchor="middle">x₂</text>
+
+      <circle cx="80" cy="230" r="26" fill="#e4eef8" stroke="#1a5c8c" stroke-width="1.5"/>
+      <text font-family="'Lora',serif" font-size="9" fill="#1a5c8c" x="80" y="226" text-anchor="middle">zip code</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c8c" x="80" y="239" text-anchor="middle">x₃</text>
+
+      <circle cx="80" cy="305" r="26" fill="#e4eef8" stroke="#1a5c8c" stroke-width="1.5"/>
+      <text font-family="'Lora',serif" font-size="10" fill="#1a5c8c" x="80" y="301" text-anchor="middle">wealth</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c8c" x="80" y="314" text-anchor="middle">x₄</text>
+    </g>
+
+    <!-- Connections input→hidden (light lines) -->
+    <g stroke="var(--border)" stroke-width="0.8" opacity=".7" fill="none">
+      <line x1="106" y1="80" x2="304" y2="115"/>
+      <line x1="106" y1="80" x2="304" y2="192"/>
+      <line x1="106" y1="80" x2="304" y2="270"/>
+      <line x1="106" y1="155" x2="304" y2="115"/>
+      <line x1="106" y1="155" x2="304" y2="192"/>
+      <line x1="106" y1="155" x2="304" y2="270"/>
+      <line x1="106" y1="230" x2="304" y2="115"/>
+      <line x1="106" y1="230" x2="304" y2="192"/>
+      <line x1="106" y1="230" x2="304" y2="270"/>
+      <line x1="106" y1="305" x2="304" y2="115"/>
+      <line x1="106" y1="305" x2="304" y2="192"/>
+      <line x1="106" y1="305" x2="304" y2="270"/>
+    </g>
+
+    <!-- Hidden nodes -->
+    <circle cx="340" cy="115" r="32" fill="#fde8e4" stroke="#c8401a" stroke-width="1.5"/>
+    <text font-family="'Lora',serif" font-size="9" fill="#c8401a" x="340" y="110" text-anchor="middle">family</text>
+    <text font-family="'Lora',serif" font-size="9" fill="#c8401a" x="340" y="122" text-anchor="middle">size</text>
+
+    <circle cx="340" cy="192" r="32" fill="#fde8e4" stroke="#c8401a" stroke-width="1.5"/>
+    <text font-family="'Lora',serif" font-size="9" fill="#c8401a" x="340" y="187" text-anchor="middle">walkabil-</text>
+    <text font-family="'Lora',serif" font-size="9" fill="#c8401a" x="340" y="199" text-anchor="middle">ity</text>
+
+    <circle cx="340" cy="270" r="32" fill="#fde8e4" stroke="#c8401a" stroke-width="1.5"/>
+    <text font-family="'Lora',serif" font-size="9" fill="#c8401a" x="340" y="265" text-anchor="middle">school</text>
+    <text font-family="'Lora',serif" font-size="9" fill="#c8401a" x="340" y="277" text-anchor="middle">quality</text>
+
+    <!-- Connections hidden→output -->
+    <line x1="372" y1="115" x2="510" y2="192" stroke="#c8401a" stroke-width="1.2" marker-end="url(#arrNN)" opacity=".5"/>
+    <line x1="372" y1="192" x2="510" y2="192" stroke="#c8401a" stroke-width="1.2" marker-end="url(#arrNN)" opacity=".5"/>
+    <line x1="372" y1="270" x2="510" y2="192" stroke="#c8401a" stroke-width="1.2" marker-end="url(#arrNN)" opacity=".5"/>
+
+    <!-- Output node -->
+    <rect x="510" y="162" width="80" height="60" rx="8" fill="#e4f4eb" stroke="#2e7d4f" stroke-width="1.5"/>
+    <text font-family="'Syne',sans-serif" font-size="11" font-weight="700" fill="#2e7d4f" x="550" y="188" text-anchor="middle">PRICE</text>
+    <text font-family="'JetBrains Mono',monospace" font-size="10" fill="#2e7d4f" x="550" y="205" text-anchor="middle">ŷ</text>
+
+    <!-- Brace labels -->
+    <text font-family="'Syne',sans-serif" font-size="10" fill="var(--ink3)" x="600" y="115" text-anchor="start">ReLU activations</text>
+    <text font-family="'Syne',sans-serif" font-size="10" fill="var(--ink3)" x="600" y="130" text-anchor="start">in hidden layer</text>
+  </svg>
+
+  <div class="card blue">
+    <h3>Key Architecture Concepts</h3>
+    <ul>
+      <li><strong>Input Layer:</strong> The raw features (x₁, x₂, ..., xₙ). Does no computation — just passes data in.</li>
+      <li><strong>Hidden Layers:</strong> Intermediate layers that learn features automatically. You never hand-engineer these — the network discovers what to compute.</li>
+      <li><strong>Output Layer:</strong> Produces the final prediction ŷ.</li>
+      <li><strong>Densely Connected:</strong> Every neuron in one layer connects to every neuron in the next. This is called a fully connected or dense layer.</li>
+      <li><strong>ReLU:</strong> max(0, z). The most common activation in hidden layers. Solves the vanishing gradient problem that sigmoid/tanh suffer from in deep networks.</li>
+    </ul>
+  </div>
+
+  <div class="card green">
+    <h3>ReLU vs Sigmoid</h3>
+    <svg width="100%" viewBox="0 0 580 160" role="img">
+      <title>Comparison of ReLU and Sigmoid activation functions</title>
+      <desc>Two side-by-side plots showing ReLU (linear for positive, zero for negative) and Sigmoid (S-curve between 0 and 1)</desc>
+      <!-- ReLU -->
+      <text font-family="'Syne',sans-serif" font-size="11" font-weight="700" fill="var(--ink2)" x="130" y="20" text-anchor="middle">ReLU: max(0, z)</text>
+      <line x1="50" y1="130" x2="210" y2="130" stroke="var(--border)" stroke-width="1"/>
+      <line x1="130" y1="30" x2="130" y2="140" stroke="var(--border)" stroke-width="1"/>
+      <path d="M55,130 L130,130 L205,55" fill="none" stroke="#2e7d4f" stroke-width="2.5" stroke-linecap="round"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="135" y="145">0</text>
+      <!-- Sigmoid -->
+      <text font-family="'Syne',sans-serif" font-size="11" font-weight="700" fill="var(--ink2)" x="420" y="20" text-anchor="middle">Sigmoid: σ(z) = 1/(1+e⁻ᶻ)</text>
+      <line x1="340" y1="130" x2="500" y2="130" stroke="var(--border)" stroke-width="1"/>
+      <line x1="420" y1="30" x2="420" y2="140" stroke="var(--border)" stroke-width="1"/>
+      <path d="M345,128 Q360,127 380,120 Q400,110 420,90 Q440,70 460,62 Q480,55 495,53" fill="none" stroke="#1a5c8c" stroke-width="2.5" stroke-linecap="round"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="502" y="55">1</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="502" y="92">0.5</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="502" y="130">0</text>
+    </svg>
+  </div>
+
+  <!-- Interview Qs -->
+  <h3 style="font-family:var(--head);font-size:1rem;font-weight:700;color:var(--ink);margin:1.5rem 0 .75rem">Interview Questions</h3>
+  <ul class="iq-list">
+    <li><span class="iq-num">1</span><span class="iq-q">What is the difference between a neuron and a layer in a neural network?</span></li>
+    <li><span class="iq-num">2</span><span class="iq-q">Why do we use ReLU instead of sigmoid in hidden layers of deep networks?</span></li>
+    <li><span class="iq-num">3</span><span class="iq-q">What does "densely connected" mean? What would a non-densely-connected network look like?</span></li>
+    <li><span class="iq-num">4</span><span class="iq-q">Can a neural network with no hidden layers (just input → output) learn non-linear patterns?</span></li>
+  </ul>
+</div>
+
+<div class="page-sep">Week 1 · Supervised Learning</div>
+
+<!-- ============================================================ SECTION 3 -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div class="section-meta">
+      <div class="section-label">Week 1</div>
+      <h2>Supervised Learning with Neural Networks</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>What is Supervised Learning?</h3>
+    <p>You give the model labelled examples — input x and correct output y. The model learns a mapping from x to y. Almost all economically valuable applications of deep learning today are supervised learning. The key is having enough (x, y) pairs to learn from.</p>
+  </div>
+
+  <div class="analogy">
+    <p>Supervised learning is like training an apprentice by showing them thousands of worked examples — "here is the problem, here is the correct answer" — and eventually the apprentice can solve new problems independently without you showing them the answer.</p>
+  </div>
+
+  <!-- Application Table -->
+  <div class="card blue">
+    <h3>Real-World Applications</h3>
+    <div style="overflow-x:auto">
+    <table class="shortcut-table">
+      <thead><tr><th>Input (x)</th><th>Output (y)</th><th>Application</th><th>Architecture</th></tr></thead>
+      <tbody>
+        <tr><td>Home features</td><td>Price</td><td>Real Estate</td><td>Standard NN</td></tr>
+        <tr><td>Ad + user info</td><td>Click? (0/1)</td><td>Online Advertising</td><td>Standard NN</td></tr>
+        <tr><td>Image</td><td>Object (1..1000)</td><td>Photo Tagging</td><td>CNN</td></tr>
+        <tr><td>Audio</td><td>Text transcript</td><td>Speech Recognition</td><td>RNN</td></tr>
+        <tr><td>English text</td><td>Chinese text</td><td>Machine Translation</td><td>RNN (seq2seq)</td></tr>
+        <tr><td>Image + Radar</td><td>Car positions</td><td>Autonomous Driving</td><td>Custom / Hybrid</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Structured Data</h4>
+      <p>Data in rows and columns — databases, spreadsheets. Each feature has a clear definition. House size, number of bedrooms, user age, ad ID. Most traditional business data is structured.</p>
+    </div>
+    <div class="card">
+      <h4>Unstructured Data</h4>
+      <p>Images (pixel arrays), audio (waveforms), text (character sequences). Humans are great at interpreting this. Neural networks have become great at this too — which is why deep learning is so transformative for audio, vision, and NLP.</p>
+    </div>
+  </div>
+
+  <div class="card green">
+    <h3>Three Neural Network Architectures</h3>
+    <p><span class="badge badge-b">Standard NN</span> Fully connected layers. Best for structured tabular data.</p>
+    <p style="margin-top:.5rem"><span class="badge badge-r">CNN</span> Convolutional Neural Network. Shares weights spatially. Best for images and spatial data.</p>
+    <p style="margin-top:.5rem"><span class="badge badge-g">RNN</span> Recurrent Neural Network. Processes sequences step by step, maintaining state. Best for audio, text, time series.</p>
+  </div>
+
+  <ul class="iq-list" style="margin-top:1rem">
+    <li><span class="iq-num">1</span><span class="iq-q">What is the difference between structured and unstructured data? Give one example of each.</span></li>
+    <li><span class="iq-num">2</span><span class="iq-q">Why is CNN preferred for images over a standard fully-connected network?</span></li>
+    <li><span class="iq-num">3</span><span class="iq-q">For which tasks would you choose an RNN over a CNN? Why?</span></li>
+  </ul>
+</div>
+
+<div class="page-sep">Week 2 · Notation &amp; Binary Classification</div>
+
+<!-- ============================================================ SECTION 4 -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div class="section-meta">
+      <div class="section-label">Week 2 · Standard Notations</div>
+      <h2>Standard Notations for Deep Learning</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>Why Notation Matters</h3>
+    <p>Consistent notation makes it possible to read papers, implement code, and debug math without confusion. Mastering notation early will save you enormous time when the networks get deeper.</p>
+  </div>
+
+  <div class="card blue">
+    <h3>Superscript Conventions</h3>
+    <p><strong>x<sup>(i)</sup></strong> — the i-th training example (round brackets = training example index)<br>
+    <strong>W<sup>[l]</sup></strong> — weights for the l-th layer (square brackets = layer index)</p>
+  </div>
+
+  <table class="shortcut-table" style="margin:1rem 0">
+    <thead><tr><th>Symbol</th><th>Meaning</th><th>Shape / Type</th></tr></thead>
+    <tbody>
+      <tr><td>m</td><td>Number of training examples</td><td>scalar</td></tr>
+      <tr><td>nₓ</td><td>Input feature dimension</td><td>scalar</td></tr>
+      <tr><td>nᵧ</td><td>Output classes (or 1 for binary)</td><td>scalar</td></tr>
+      <tr><td>L</td><td>Number of layers in the network</td><td>scalar</td></tr>
+      <tr><td>X</td><td>Input matrix (all examples)</td><td>nₓ × m</td></tr>
+      <tr><td>x<sup>(i)</sup></td><td>i-th training input vector</td><td>nₓ × 1</td></tr>
+      <tr><td>Y</td><td>Label matrix</td><td>nᵧ × m</td></tr>
+      <tr><td>W<sup>[l]</sup></td><td>Weight matrix, layer l</td><td>n<sup>[l]</sup> × n<sup>[l-1]</sup></td></tr>
+      <tr><td>b<sup>[l]</sup></td><td>Bias vector, layer l</td><td>n<sup>[l]</sup> × 1</td></tr>
+      <tr><td>ŷ or a<sup>[L]</sup></td><td>Predicted output</td><td>nᵧ × 1</td></tr>
+      <tr><td>z<sup>[l]</sup></td><td>Linear activation, layer l (= W·a + b)</td><td>n<sup>[l]</sup> × 1</td></tr>
+      <tr><td>a<sup>[l]</sup></td><td>Post-activation output, layer l</td><td>n<sup>[l]</sup> × 1</td></tr>
+      <tr><td>J(w, b)</td><td>Cost function</td><td>scalar</td></tr>
+      <tr><td>L(ŷ, y)</td><td>Loss function (single example)</td><td>scalar</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card yellow">
+    <h3>Key Formula: General Activation</h3>
+    <div class="formula">a[l]ⱼ = g[l]( Σₖ w[l]ⱼₖ · a[l-1]ₖ + b[l]ⱼ ) = g[l](z[l]ⱼ)</div>
+    <p style="font-size:.88rem;color:var(--ink3)">Where g<sup>[l]</sup> is the activation function at layer l. For hidden layers this is usually ReLU; for the output it depends on the task (sigmoid for binary, softmax for multiclass).</p>
+  </div>
+</div>
+
+<!-- ============================================================ SECTION 5 -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <div class="section-meta">
+      <div class="section-label">Week 2</div>
+      <h2>Binary Classification</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>The Problem</h3>
+    <p>Binary classification means predicting one of two possible labels: 0 or 1. Examples: cat vs not-cat, spam vs not-spam, malignant tumor vs benign, account hacked vs not hacked. The output y is always 0 or 1.</p>
+  </div>
+
+  <div class="analogy">
+    <p>Binary classification is like a light switch — the answer is either ON (1) or OFF (0). Your model is learning where to place the switch based on the features it sees. The skill is in learning which combination of features flips the switch.</p>
+  </div>
+
+  <div class="card blue">
+    <h3>How an Image Becomes a Feature Vector</h3>
+    <p>A 64×64 pixel RGB image has three colour channels. Each channel is a 64×64 matrix of pixel intensities (0-255). To feed this to a neural network, you "unroll" all three channels into a single vector x. The dimension is:</p>
+    <div class="formula">nₓ = 64 × 64 × 3 = 12,288</div>
+    <p>This 12,288-dimensional vector is your input x for one training example. The label y is 1 (cat) or 0 (not cat).</p>
+    <br>
+    <svg width="100%" viewBox="0 0 680 180" role="img">
+      <title>Image to feature vector: 64x64 RGB image unrolled into a 12288-dimensional vector</title>
+      <desc>Shows Red, Green, Blue pixel matrices being unrolled into a single column vector x of length 12288</desc>
+      <!-- Image box -->
+      <rect x="30" y="40" width="100" height="100" rx="6" fill="#e4eef8" stroke="#1a5c8c" stroke-width="1.5"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c8c" x="80" y="88" text-anchor="middle">64×64</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c8c" x="80" y="103" text-anchor="middle">image</text>
+      <!-- Arrow -->
+      <line x1="133" y1="90" x2="175" y2="90" stroke="var(--ink3)" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <!-- Three channel rects -->
+      <rect x="180" y="30" width="60" height="60" rx="4" fill="#ffe4e4" stroke="#e06c75" stroke-width="1" opacity=".9"/>
+      <text font-family="'Syne',sans-serif" font-size="10" font-weight="700" fill="#c0392b" x="210" y="64" text-anchor="middle">R</text>
+      <rect x="190" y="50" width="60" height="60" rx="4" fill="#e4ffe4" stroke="#2e7d4f" stroke-width="1" opacity=".9"/>
+      <text font-family="'Syne',sans-serif" font-size="10" font-weight="700" fill="#1e5c38" x="220" y="84" text-anchor="middle">G</text>
+      <rect x="200" y="70" width="60" height="60" rx="4" fill="#e4eef8" stroke="#1a5c8c" stroke-width="1" opacity=".9"/>
+      <text font-family="'Syne',sans-serif" font-size="10" font-weight="700" fill="#1a5c8c" x="230" y="104" text-anchor="middle">B</text>
+      <!-- Arrow 2 -->
+      <line x1="268" y1="90" x2="310" y2="90" stroke="var(--ink3)" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <text font-family="'Lora',serif" font-size="10" fill="var(--ink3)" x="289" y="82" text-anchor="middle">unroll</text>
+      <!-- Vector -->
+      <rect x="315" y="20" width="50" height="148" rx="6" fill="#fde8e4" stroke="#c8401a" stroke-width="1.5"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#c8401a" x="340" y="42" text-anchor="middle">255</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#c8401a" x="340" y="56" text-anchor="middle">231</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#c8401a" x="340" y="68" text-anchor="middle">42</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="340" y="82" text-anchor="middle">⋮</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#2e7d4f" x="340" y="96" text-anchor="middle">255</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#2e7d4f" x="340" y="108" text-anchor="middle">134</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="340" y="122" text-anchor="middle">⋮</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c8c" x="340" y="136" text-anchor="middle">255</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c8c" x="340" y="148" text-anchor="middle">93</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="340" y="162" text-anchor="middle">⋮</text>
+      <!-- x label -->
+      <text font-family="'JetBrains Mono',monospace" font-size="18" font-weight="700" fill="#c8401a" x="280" y="100" text-anchor="middle">x =</text>
+      <!-- Dimension label -->
+      <text font-family="'Syne',sans-serif" font-size="11" font-weight="700" fill="var(--ink2)" x="395" y="88" text-anchor="start">nₓ = 12,288</text>
+      <text font-family="'Syne',sans-serif" font-size="10" fill="var(--ink3)" x="395" y="103" text-anchor="start">(one training example)</text>
+      <!-- Dataset shape -->
+      <rect x="460" y="50" width="180" height="80" rx="6" fill="var(--page2)" stroke="var(--border)" stroke-width="1"/>
+      <text font-family="'Syne',sans-serif" font-size="11" font-weight="700" fill="var(--ink2)" x="550" y="75" text-anchor="middle">Full Dataset X</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c8c" x="550" y="95" text-anchor="middle">Shape: nₓ × m</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--ink3)" x="550" y="112" text-anchor="middle">12288 × m</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3>Dataset Notation (m examples)</h3>
+    <p>The full training set is a collection of (x<sup>(i)</sup>, y<sup>(i)</sup>) pairs for i from 1 to m. We stack all x vectors as columns of a matrix X with shape (nₓ, m). We stack all labels as a row vector Y with shape (1, m) for binary classification. <strong>Columns = examples, Rows = features</strong>. This convention allows efficient vectorized computation.</p>
+    <div class="formula">X = [x⁽¹⁾ | x⁽²⁾ | ... | x⁽ᵐ⁾]  →  shape: (nₓ, m)</div>
+    <div class="formula">Y = [y⁽¹⁾, y⁽²⁾, ..., y⁽ᵐ⁾]  →  shape: (1, m)</div>
+  </div>
+
+  <ul class="iq-list" style="margin-top:1rem">
+    <li><span class="iq-num">1</span><span class="iq-q">Why do we store X as (nₓ, m) rather than (m, nₓ)? What is the practical advantage?</span></li>
+    <li><span class="iq-num">2</span><span class="iq-q">A 256×256 RGB image — what is its feature vector dimension? Write the formula.</span></li>
+    <li><span class="iq-num">3</span><span class="iq-q">What is the difference between a training example and a feature? Give an example.</span></li>
+  </ul>
+</div>
+
+<div class="page-sep">Week 2 · Logistic Regression</div>
+
+<!-- ============================================================ SECTION 6 -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <div class="section-num">06</div>
+    <div class="section-meta">
+      <div class="section-label">Week 2</div>
+      <h2>Logistic Regression</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>What It Is</h3>
+    <p>Logistic regression is a binary classification algorithm. Given input x, it outputs a probability ŷ = P(y=1|x), meaning: "what is the probability this input belongs to class 1?" The output must always be between 0 and 1. This is achieved using the <strong>sigmoid function</strong>.</p>
+  </div>
+
+  <div class="analogy">
+    <p>Logistic regression is like a judge who must decide guilty (1) or not guilty (0). The raw evidence score (z = w·x + b) could be any number — very convincing, neutral, or strongly against. The sigmoid function converts this raw score into a probability between 0% and 100%, and anything above 50% gets the verdict "guilty".</p>
+  </div>
+
+  <div class="card blue">
+    <h3>The Math</h3>
+    <div class="formula">z = wᵀx + b</div>
+    <div class="formula">ŷ = σ(z) = 1 / (1 + e⁻ᶻ)</div>
+    <p>Parameters: <strong>w</strong> (weights, shape nₓ×1) and <strong>b</strong> (bias, scalar). If we used z directly as output, it could be any real number — not a valid probability. The sigmoid squashes any real number into (0, 1).</p>
+    <br>
+    <p><strong>Key observations about sigmoid:</strong></p>
+    <ul>
+      <li>If z is large positive → σ(z) ≈ 1</li>
+      <li>If z is large negative → σ(z) ≈ 0</li>
+      <li>If z = 0 → σ(z) = 0.5</li>
+      <li>σ'(z) = σ(z)(1 − σ(z)) — the derivative of sigmoid is sigmoid times (1 − sigmoid)</li>
+    </ul>
+  </div>
+
+  <!-- Interactive Sigmoid -->
+  <div style="background:var(--page);border:1px solid var(--border);border-radius:8px;padding:1.25rem 1.5rem;margin-bottom:1.25rem">
+    <h3 style="font-family:var(--head);font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:1rem">Interactive: Sigmoid Function Explorer</h3>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem;font-size:.88rem;color:var(--ink2)">
+      <label style="display:flex;align-items:center;gap:8px">z = <input type="range" id="zSlider" min="-6" max="6" step="0.1" value="0" style="width:200px">
+      <span id="zVal" style="font-family:var(--mono);font-size:.85rem;min-width:40px">0.0</span></label>
+      <span style="margin-left:1rem">σ(z) = <strong id="sigVal" style="font-family:var(--mono);color:var(--accent)">0.500</strong></span>
+    </div>
+    <svg width="100%" viewBox="0 0 580 160" id="sigmoidSVG" role="img">
+      <title>Sigmoid function curve with interactive z-value marker</title>
+      <desc>S-shaped curve from 0 to 1, with a movable marker showing the current z value and corresponding sigmoid output.</desc>
+      <line x1="50" y1="140" x2="540" y2="140" stroke="var(--border)" stroke-width="1"/>
+      <line x1="295" y1="10" x2="295" y2="148" stroke="var(--border)" stroke-width="1"/>
+      <!-- Grid lines -->
+      <line x1="50" y1="80" x2="540" y2="80" stroke="var(--border)" stroke-width=".5" stroke-dasharray="4 4"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="45" y="83" text-anchor="end">0.5</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="45" y="143" text-anchor="end">0</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="45" y="20" text-anchor="end">1</text>
+      <line x1="50" y1="20" x2="540" y2="20" stroke="var(--border)" stroke-width=".5" stroke-dasharray="4 4"/>
+      <!-- Axis labels -->
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="295" y="155" text-anchor="middle">0</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="50" y="155" text-anchor="middle">-6</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="9" fill="var(--ink3)" x="540" y="155" text-anchor="middle">+6</text>
+      <!-- Sigmoid curve -->
+      <path id="sigmoidCurve" d="" fill="none" stroke="#1a5c8c" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Marker -->
+      <line id="zMarker" x1="295" y1="10" x2="295" y2="140" stroke="#c8401a" stroke-width="1.5" stroke-dasharray="5 3"/>
+      <circle id="zDot" cx="295" cy="80" r="5" fill="#c8401a"/>
+    </svg>
+    <script>
+      (function(){
+        function sig(z){return 1/(1+Math.exp(-z))}
+        var svg=document.getElementById('sigmoidSVG');
+        var curve=document.getElementById('sigmoidCurve');
+        var marker=document.getElementById('zMarker');
+        var dot=document.getElementById('zDot');
+        var zSlider=document.getElementById('zSlider');
+        var zVal=document.getElementById('zVal');
+        var sigVal=document.getElementById('sigVal');
+        function zToX(z){return 50+(z+6)/12*490}
+        function sToY(s){return 140-(s)*120}
+        var pts=[];
+        for(var z=-6;z<=6;z+=0.1){pts.push(zToX(z)+','+sToY(sig(z)))}
+        curve.setAttribute('d','M'+pts.join('L'));
+        function update(){
+          var z=parseFloat(zSlider.value);
+          var s=sig(z);
+          var x=zToX(z);
+          var y=sToY(s);
+          marker.setAttribute('x1',x);marker.setAttribute('x2',x);
+          dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+          zVal.textContent=z.toFixed(1);
+          sigVal.textContent=s.toFixed(3);
+        }
+        zSlider.addEventListener('input',update);
+        update();
+      })();
+    </script>
+  </div>
+
+  <ul class="iq-list">
+    <li><span class="iq-num">1</span><span class="iq-q">Why can't we use a plain linear function wᵀx + b for binary classification?</span></li>
+    <li><span class="iq-num">2</span><span class="iq-q">What is the derivative of the sigmoid function? Why is knowing this important for backpropagation?</span></li>
+    <li><span class="iq-num">3</span><span class="iq-q">At what value of z does the sigmoid output exactly 0.5? What does that mean in practice?</span></li>
+  </ul>
+</div>
+
+<!-- ============================================================ SECTION 7 -->
+<div class="section" id="s7">
+  <div class="section-header">
+    <div class="section-num">07</div>
+    <div class="section-meta">
+      <div class="section-label">Week 2</div>
+      <h2>Logistic Regression Cost Function</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>Loss vs Cost</h3>
+    <p>These two terms are often confused. <strong>Loss</strong> measures the error on a <em>single</em> training example. <strong>Cost</strong> is the average loss over all m training examples. We minimize the cost function J(w, b) to train the model.</p>
+  </div>
+
+  <div class="analogy">
+    <p>Loss is the score on one exam question. Cost is your grade for the whole exam. Your goal is not to get one question right — it's to minimize your overall average error across all questions.</p>
+  </div>
+
+  <div class="card blue">
+    <h3>Why Not Use Squared Error?</h3>
+    <p>For logistic regression, the squared error loss L = ½(ŷ − y)² creates a <strong>non-convex</strong> cost surface with many local minima. Gradient descent won't reliably find the global minimum. The cross-entropy loss is used instead because it results in a <strong>convex</strong> cost surface — gradient descent always finds the global minimum.</p>
+  </div>
+
+  <div class="card green">
+    <h3>The Cross-Entropy Loss (Single Example)</h3>
+    <div class="formula">L(ŷ, y) = −[ y·log(ŷ) + (1 − y)·log(1 − ŷ) ]</div>
+    <p>Intuition by cases:</p>
+    <ul>
+      <li>If y = 1: loss = −log(ŷ). To minimize this, ŷ must be as close to 1 as possible.</li>
+      <li>If y = 0: loss = −log(1 − ŷ). To minimize this, ŷ must be as close to 0 as possible.</li>
+    </ul>
+    <p>The model is penalized hard when it is confidently wrong (e.g., predicting ŷ = 0.01 when y = 1 gives a huge loss). This is exactly the behavior we want.</p>
+  </div>
+
+  <div class="card yellow">
+    <h3>Cost Function J(w, b) — All m Examples</h3>
+    <div class="formula">J(w, b) = (1/m) · Σᵢ L(ŷ⁽ⁱ⁾, y⁽ⁱ⁾)</div>
+    <div class="formula">J(w, b) = −(1/m) · Σᵢ [ y⁽ⁱ⁾·log(ŷ⁽ⁱ⁾) + (1−y⁽ⁱ⁾)·log(1−ŷ⁽ⁱ⁾) ]</div>
+    <p>The (1/m) factor averages the loss so the cost doesn't scale with dataset size. Training = finding w, b that minimize J(w, b).</p>
+  </div>
+
+  <ul class="iq-list">
+    <li><span class="iq-num">1</span><span class="iq-q">Why is cross-entropy preferred over mean squared error for logistic regression?</span></li>
+    <li><span class="iq-num">2</span><span class="iq-q">What happens to the loss when the model predicts ŷ = 0.001 but the true label is y = 1?</span></li>
+    <li><span class="iq-num">3</span><span class="iq-q">Explain the difference between a loss function and a cost function.</span></li>
+    <li><span class="iq-num">4</span><span class="iq-q">What does it mean for a cost function to be convex? Why does this matter?</span></li>
+  </ul>
+</div>
+
+<div class="page-sep">Week 2 · Gradient Descent &amp; Backpropagation</div>
+
+<!-- ============================================================ SECTION 8 -->
+<div class="section" id="s8">
+  <div class="section-header">
+    <div class="section-num">08</div>
+    <div class="section-meta">
+      <div class="section-label">Week 2</div>
+      <h2>Gradient Descent</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>What Gradient Descent Does</h3>
+    <p>Gradient descent is the optimization algorithm that adjusts the parameters w and b to minimize the cost J(w, b). It does this by repeatedly stepping in the direction that reduces the cost most steeply — the direction of the negative gradient.</p>
+  </div>
+
+  <div class="analogy">
+    <p>Imagine you are blindfolded on a hilly terrain and want to reach the lowest valley. You can only feel the slope of the ground under your feet. Gradient descent says: take one small step in the downhill direction, then check the slope again, then take another step. Repeat until you reach the bottom. The learning rate controls how big each step is.</p>
+  </div>
+
+  <div class="card blue">
+    <h3>Update Rules</h3>
+    <div class="formula">w := w − α · (∂J/∂w)</div>
+    <div class="formula">b := b − α · (∂J/∂b)</div>
+    <p>Where <strong>α (alpha)</strong> is the <strong>learning rate</strong> — a hyperparameter that controls step size. Both w and b must be updated <em>simultaneously</em>, not sequentially. The ":=" symbol means assignment (update the variable).</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Learning Rate Too Large</h4>
+      <p>The algorithm overshoots the minimum and may diverge — the cost bounces up instead of down, or oscillates wildly.</p>
+    </div>
+    <div class="card">
+      <h4>Learning Rate Too Small</h4>
+      <p>Convergence is extremely slow. You need many more iterations to reach the minimum. Computationally expensive.</p>
+    </div>
+  </div>
+
+  <!-- Gradient Descent Diagram -->
+  <svg width="100%" viewBox="0 0 680 200" role="img" style="margin:1rem 0">
+    <title>Gradient descent on a convex cost surface, showing descent to global minimum</title>
+    <desc>A bowl-shaped surface J(w,b) with arrows showing gradient descent steps converging to the global minimum at the bottom.</desc>
+    <defs><marker id="gd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <!-- Bowl shape -->
+    <path d="M80,30 Q340,200 600,30" fill="none" stroke="var(--ink2)" stroke-width="2.5"/>
+    <text font-family="'Syne',sans-serif" font-size="12" font-weight="700" fill="var(--ink2)" x="50" y="35" text-anchor="end">J(w,b)</text>
+    <!-- Gradient steps descending -->
+    <circle cx="180" cy="80" r="6" fill="#c8401a"/>
+    <circle cx="240" cy="115" r="5" fill="#c8401a" opacity=".85"/>
+    <circle cx="295" cy="143" r="5" fill="#c8401a" opacity=".7"/>
+    <circle cx="340" cy="162" r="5" fill="#c8401a" opacity=".55"/>
+    <circle cx="360" cy="170" r="4" fill="#2e7d4f"/>
+    <line x1="180" y1="80" x2="238" y2="113" stroke="#c8401a" stroke-width="1.5" marker-end="url(#gd)"/>
+    <line x1="240" y1="115" x2="293" y2="141" stroke="#c8401a" stroke-width="1.5" marker-end="url(#gd)"/>
+    <line x1="295" y1="143" x2="338" y2="161" stroke="#c8401a" stroke-width="1.5" marker-end="url(#gd)"/>
+    <line x1="340" y1="162" x2="358" y2="169" stroke="#c8401a" stroke-width="1.5" marker-end="url(#gd)"/>
+    <text font-family="'Syne',sans-serif" font-size="10" fill="#c8401a" x="175" y="68">Start</text>
+    <text font-family="'Syne',sans-serif" font-size="10" fill="#2e7d4f" font-weight="600" x="368" y="172">Global minimum</text>
+    <!-- Step label -->
+    <text font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--ink3)" x="200" y="130">step = α · slope</text>
+    <!-- Axes labels -->
+    <text font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--ink3)" x="90" y="190">w</text>
+    <text font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--ink3)" x="580" y="190">w</text>
+  </svg>
+
+  <div class="card green">
+    <h3>Gradient Descent on All m Examples</h3>
+    <p>After computing ŷ for all examples, we compute the gradients summed across all m examples and then divide by m. This gives the direction to update w and b to reduce the average cost.</p>
+    <div class="formula">∂J/∂w = (1/m) · Σᵢ x⁽ⁱ⁾(a⁽ⁱ⁾ − y⁽ⁱ⁾)</div>
+    <div class="formula">∂J/∂b = (1/m) · Σᵢ (a⁽ⁱ⁾ − y⁽ⁱ⁾)</div>
+    <p>Where a⁽ⁱ⁾ = ŷ⁽ⁱ⁾ = σ(z⁽ⁱ⁾). Note: dz = (a − y) is the error term for logistic regression — this is a clean result that comes from the cross-entropy loss.</p>
+  </div>
+
+  <ul class="iq-list">
+    <li><span class="iq-num">1</span><span class="iq-q">What happens if the learning rate α is set too high? Too low?</span></li>
+    <li><span class="iq-num">2</span><span class="iq-q">Why must w and b be updated simultaneously in gradient descent?</span></li>
+    <li><span class="iq-num">3</span><span class="iq-q">What is the difference between gradient descent, stochastic gradient descent, and mini-batch gradient descent?</span></li>
+    <li><span class="iq-num">4</span><span class="iq-q">Why is the logistic regression cost function convex, and what does that guarantee about gradient descent?</span></li>
+  </ul>
+</div>
+
+<!-- ============================================================ SECTION 9 -->
+<div class="section" id="s9">
+  <div class="section-header">
+    <div class="section-num">09</div>
+    <div class="section-meta">
+      <div class="section-label">Week 2</div>
+      <h2>Computation Graph &amp; Derivatives</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>The Core Idea</h3>
+    <p>A computation graph organizes all the calculations of a neural network as a directed acyclic graph. Each node is a mathematical operation. Forward propagation computes the output left-to-right. Backpropagation computes derivatives right-to-left using the chain rule. This is the mathematical engine behind all neural network training.</p>
+  </div>
+
+  <div class="analogy">
+    <p>A computation graph is like an assembly line with audit tracking. Each station does one operation and records what it received and what it sent out. When a quality issue appears at the end of the line (a high loss), you trace backwards through each station's records to figure out exactly how much each earlier station contributed to the problem. That contribution score is the derivative — and it tells you how to adjust each station.</p>
+  </div>
+
+  <!-- Computation Graph Diagram -->
+  <svg width="100%" viewBox="0 0 680 200" role="img" style="margin:1rem 0">
+    <title>Computation graph for J = 3(a + bc), showing forward pass values and backward derivatives</title>
+    <desc>Nodes for variables a, b, c combining through multiply and add operations to produce J, with arrows showing both forward computation and backward gradient flow.</desc>
+    <defs><marker id="arrCG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrBack" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#c8401a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+    <!-- Labels top -->
+    <text font-family="'Syne',sans-serif" font-size="10" font-weight="700" fill="#1a5c8c" letter-spacing=".06em" x="340" y="14" text-anchor="middle">FORWARD PASS →</text>
+    <text font-family="'Syne',sans-serif" font-size="10" font-weight="700" fill="#c8401a" letter-spacing=".06em" x="340" y="30" text-anchor="middle">← BACKWARD PASS (derivatives)</text>
+
+    <!-- Nodes: a, b, c -->
+    <g class="c-blue">
+      <rect x="30" y="60" width="54" height="36" rx="6" stroke-width="1"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a5c8c" x="57" y="82" text-anchor="middle">a=5</text>
+    </g>
+    <g class="c-blue">
+      <rect x="30" y="115" width="54" height="36" rx="6" stroke-width="1"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a5c8c" x="57" y="137" text-anchor="middle">b=3</text>
+    </g>
+    <g class="c-blue">
+      <rect x="30" y="148" width="54" height="36" rx="6" stroke-width="1"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a5c8c" x="57" y="170" text-anchor="middle">c=2</text>
+    </g>
+
+    <!-- Op node: b×c -->
+    <g class="c-teal">
+      <rect x="160" y="120" width="70" height="40" rx="8" stroke-width="1"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="10" fill="#0f6e56" x="195" y="136" text-anchor="middle">u = b×c</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="10" fill="#0f6e56" x="195" y="151" text-anchor="middle">u = 6</text>
+    </g>
+
+    <!-- Op node: v = a+u -->
+    <g class="c-teal">
+      <rect x="310" y="80" width="78" height="40" rx="8" stroke-width="1"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="10" fill="#0f6e56" x="349" y="96" text-anchor="middle">v = a+u</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="10" fill="#0f6e56" x="349" y="111" text-anchor="middle">v = 11</text>
+    </g>
+
+    <!-- Op node: J = 3v -->
+    <g class="c-coral">
+      <rect x="470" y="80" width="74" height="40" rx="8" stroke-width="1"/>
+      <text font-family="'JetBrains Mono',monospace" font-size="10" fill="#993c1d" x="507" y="96" text-anchor="middle">J = 3v</text>
+      <text font-family="'JetBrains Mono',monospace" font-size="10" fill="#993c1d" x="507" y="111" text-anchor="middle">J = 33</text>
+    </g>
+
+    <!-- Forward arrows -->
+    <line x1="84" y1="78" x2="308" y2="98" stroke="#1a5c8c" stroke-width="1.2" marker-end="url(#arrCG)" opacity=".6"/>
+    <line x1="84" y1="133" x2="158" y2="138" stroke="#1a5c8c" stroke-width="1.2" marker-end="url(#arrCG)" opacity=".6"/>
+    <line x1="84" y1="163" x2="158" y2="148" stroke="#1a5c8c" stroke-width="1.2" marker-end="url(#arrCG)" opacity=".6"/>
+    <line x1="230" y1="140" x2="308" y2="106" stroke="#0f6e56" stroke-width="1.2" marker-end="url(#arrCG)" opacity=".7"/>
+    <line x1="388" y1="100" x2="468" y2="100" stroke="#0f6e56" stroke-width="1.2" marker-end="url(#arrCG)" opacity=".7"/>
+
+    <!-- Backward gradient labels -->
+    <text font-family="'Syne',sans-serif" font-size="9" fill="#c8401a" x="510" y="130" text-anchor="middle">dJ/dJ=1</text>
+    <text font-family="'Syne',sans-serif" font-size="9" fill="#c8401a" x="349" y="130" text-anchor="middle">dJ/dv=3</text>
+    <text font-family="'Syne',sans-serif" font-size="9" fill="#c8401a" x="195" y="170" text-anchor="middle">dJ/du=3</text>
+    <text font-family="'Syne',sans-serif" font-size="9" fill="#c8401a" x="57" y="55" text-anchor="middle">dJ/da=3</text>
+  </svg>
+
+  <div class="card blue">
+    <h3>Chain Rule — The Foundation of Backpropagation</h3>
+    <p>If J depends on v, and v depends on a, then the derivative of J with respect to a is:</p>
+    <div class="formula">dJ/da = (dJ/dv) · (dv/da)</div>
+    <p>In code, Andrew Ng uses <strong>dvar</strong> to mean "the derivative of the final output J with respect to that variable". So <code style="font-family:var(--mono);font-size:.85rem;color:var(--accent2)">da</code> means dJ/da. This is a critical naming convention — it makes the code directly map to the math.</p>
+  </div>
+
+  <div class="card green">
+    <h3>Logistic Regression — Full Backpropagation</h3>
+    <div class="formula">Forward: z = wᵀx + b → a = σ(z) → L(a, y)</div>
+    <div class="formula">Backward: da = -y/a + (1-y)/(1-a)</div>
+    <div class="formula">dz = a - y  (clean result from cross-entropy + sigmoid)</div>
+    <div class="formula">dw₁ = x₁ · dz,  dw₂ = x₂ · dz,  db = dz</div>
+    <p>The fact that <strong>dz = a − y</strong> is elegant — the error term is simply "prediction minus truth". This happens because the sigmoid derivative and cross-entropy loss cancel out beautifully.</p>
+  </div>
+
+  <ul class="iq-list">
+    <li><span class="iq-num">1</span><span class="iq-q">What is the chain rule and how is it used in backpropagation?</span></li>
+    <li><span class="iq-num">2</span><span class="iq-q">In logistic regression, why does dz simplify to (a − y)?</span></li>
+    <li><span class="iq-num">3</span><span class="iq-q">What is the difference between a forward pass and a backward pass in a neural network?</span></li>
+    <li><span class="iq-num">4</span><span class="iq-q">If you have 5 layers in a network, in what order do you compute gradients during backpropagation?</span></li>
+  </ul>
+</div>
+
+<div class="page-sep">Week 2 · Vectorization</div>
+
+<!-- ============================================================ SECTION 10 -->
+<div class="section" id="s10">
+  <div class="section-header">
+    <div class="section-num">10</div>
+    <div class="section-meta">
+      <div class="section-label">Week 2</div>
+      <h2>Vectorization &amp; Broadcasting</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>Why Vectorization is Critical</h3>
+    <p>For-loops in Python are slow because Python is an interpreted language with significant overhead per iteration. NumPy operations on vectors and matrices are implemented in C and use SIMD (Single Instruction Multiple Data) instructions that process many values in parallel. Vectorization can be <strong>100x to 1000x faster</strong> than explicit Python loops. In deep learning, this is not optional — it is fundamental.</p>
+  </div>
+
+  <div class="analogy">
+    <p>A for-loop is like hiring 12,288 workers and handing each one a single task sequentially. Vectorization is like hiring one extremely efficient team that processes all 12,288 tasks simultaneously using specialized equipment. Same work, fraction of the time.</p>
+  </div>
+
+  <div class="card blue">
+    <h3>The Golden Rule</h3>
+    <p style="font-size:1rem;font-weight:600;color:var(--accent2)">Whenever possible, avoid explicit for-loops. Use matrix/vector operations instead.</p>
+    <p style="margin-top:.5rem">Andrew Ng's guideline: if you find yourself writing a for-loop over training examples or features, ask yourself — can this be expressed as a matrix multiplication or a NumPy operation?</p>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn on" onclick="showTab('t-notvec',this)">Without Vectorization</button>
+    <button class="tab-btn" onclick="showTab('t-vec',this)">With Vectorization</button>
+    <button class="tab-btn" onclick="showTab('t-broadcast',this)">Broadcasting</button>
+  </div>
+
+  <div class="tab-pane on" id="t-notvec">
+    <div class="code-block">
+      <span class="code-tag">slow — explicit for-loop</span>
+      <pre><span class="c-cm"># Computing z = w^T x + b with a loop</span>
+z = 0
+<span class="c-kw">for</span> i <span class="c-kw">in</span> range(n_x):
+    z += w[i] * x[i]
+z += b
+<span class="c-cm"># Similarly for the sigmoid on m examples:</span>
+<span class="c-kw">for</span> i <span class="c-kw">in</span> range(m):
+    z[i] = <span class="c-fn">np.dot</span>(w, x[:, i]) + b
+    a[i] = <span class="c-fn">sigmoid</span>(z[i])</pre>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="t-vec">
+    <div class="code-block">
+      <span class="code-tag">fast — vectorized with numpy</span>
+      <pre><span class="c-kw">import</span> numpy <span class="c-kw">as</span> np
+
+<span class="c-cm"># Single example: z = w^T x + b</span>
+z = <span class="c-fn">np.dot</span>(w.T, x) + b      <span class="c-cm"># w: (nx,1), x: (nx,1) → scalar</span>
+
+<span class="c-cm"># All m examples at once:</span>
+Z = <span class="c-fn">np.dot</span>(w.T, X) + b      <span class="c-cm"># X: (nx,m) → Z: (1,m)</span>
+A = <span class="c-fn">sigmoid</span>(Z)             <span class="c-cm"># Element-wise sigmoid: (1,m)</span>
+
+<span class="c-cm"># Full gradient in one go:</span>
+dZ = A - Y                   <span class="c-cm"># (1,m)</span>
+dW = (<span class="c-fn">np.dot</span>(X, dZ.T)) / m  <span class="c-cm"># (nx,1)</span>
+db = <span class="c-fn">np.sum</span>(dZ) / m         <span class="c-cm"># scalar</span>
+
+<span class="c-cm"># Update parameters:</span>
+w = w - alpha * dW
+b = b - alpha * db</pre>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="t-broadcast">
+    <div class="code-block">
+      <span class="code-tag">numpy broadcasting — shapes auto-expand</span>
+      <pre><span class="c-cm"># Broadcasting: (3,4) + (1,4) → numpy expands (1,4) to (3,4)</span>
+A = <span class="c-fn">np.array</span>([[1, 2, 3, 4],
+               [5, 6, 7, 8],
+               [9,10,11,12]])   <span class="c-cm"># shape (3,4)</span>
+
+<span class="c-cm"># Column-wise percentages:</span>
+cal = A.<span class="c-fn">sum</span>(axis=<span class="c-num">0</span>)             <span class="c-cm"># shape (4,) — sum each column</span>
+pct = <span class="c-num">100</span> * A / cal.<span class="c-fn">reshape</span>(<span class="c-num">1</span>,<span class="c-num">4</span>)  <span class="c-cm"># (3,4)/(1,4) → (3,4)</span>
+
+<span class="c-cm"># Rule: dimensions align right-to-left</span>
+<span class="c-cm"># (3,4) + (4,)   → valid: (4,) broadcast to (3,4)</span>
+<span class="c-cm"># (3,4) + (3,1)  → valid: (3,1) broadcast to (3,4)</span>
+<span class="c-cm"># (3,4) + (2,4)  → INVALID: 3 ≠ 2 and neither is 1</span></pre>
+    </div>
+  </div>
+
+  <div class="card yellow">
+    <h3>Broadcasting Rules (NumPy)</h3>
+    <p>NumPy compares array shapes from right to left. Two dimensions are compatible if they are equal, or if one of them is 1. A dimension of size 1 gets "stretched" to match the other. This happens automatically and is extremely powerful but can cause subtle bugs if you don't understand the rules.</p>
+    <div class="formula">(m, n) op (1, n)  →  (1, n) broadcasts to (m, n)</div>
+    <div class="formula">(m, n) op (m, 1)  →  (m, 1) broadcasts to (m, n)</div>
+    <div class="formula">(m, n) op scalar  →  scalar broadcasts to (m, n)</div>
+  </div>
+
+  <div class="card">
+    <h3>Debugging Tip: Avoid Rank-1 Arrays</h3>
+    <p>A common source of bugs in NumPy is using rank-1 arrays with shape <code style="font-family:var(--mono);color:var(--accent2)">(n,)</code> instead of column vectors with shape <code style="font-family:var(--mono);color:var(--accent2)">(n, 1)</code>. Always use explicit shapes in your neural network code.</p>
+    <div class="code-block">
+      <pre><span class="c-cm"># BAD: rank-1 array — behaves unexpectedly</span>
+a = np.<span class="c-fn">random.randn</span>(<span class="c-num">5</span>)        <span class="c-cm"># shape (5,)</span>
+<span class="c-fn">print</span>(a.T.shape)              <span class="c-cm"># still (5,) — transpose does nothing!</span>
+
+<span class="c-cm"># GOOD: explicit column vector</span>
+a = np.<span class="c-fn">random.randn</span>(<span class="c-num">5</span>, <span class="c-num">1</span>)    <span class="c-cm"># shape (5, 1)</span>
+<span class="c-fn">print</span>(a.T.shape)              <span class="c-cm"># (1, 5) — correct!</span>
+
+<span class="c-cm"># Use assertions to catch shape bugs early:</span>
+<span class="c-kw">assert</span>(a.shape == (<span class="c-num">5</span>, <span class="c-num">1</span>))</pre>
+    </div>
+  </div>
+
+  <ul class="iq-list">
+    <li><span class="iq-num">1</span><span class="iq-q">What is vectorization and why does it speed up neural network training?</span></li>
+    <li><span class="iq-num">2</span><span class="iq-q">What is the shape of the matrix X that holds all m training examples? Why are examples stored as columns?</span></li>
+    <li><span class="iq-num">3</span><span class="iq-q">Explain NumPy broadcasting. When would (3,4) + (1,4) work? When would it fail?</span></li>
+    <li><span class="iq-num">4</span><span class="iq-q">What is the difference between a (5,) array and a (5,1) array in NumPy? Why does it matter?</span></li>
+  </ul>
+</div>
+
+<!-- ============================================================ SECTION 11 -->
+<div class="section" id="s11">
+  <div class="section-header">
+    <div class="section-num">11</div>
+    <div class="section-meta">
+      <div class="section-label">Full Implementation</div>
+      <h2>Building Logistic Regression from Scratch</h2>
+    </div>
+  </div>
+
+  <div class="card accent">
+    <h3>Complete Jupyter Notebook Walkthrough</h3>
+    <p>This section covers the complete implementation of logistic regression as a neural network. Every function is explained. This is the exact structure you need for the programming assignment.</p>
+  </div>
+
+  <div class="code-block">
+    <span class="code-tag">step 1 — imports and helper functions</span>
+    <pre><span class="c-kw">import</span> numpy <span class="c-kw">as</span> np
+<span class="c-kw">import</span> matplotlib.pyplot <span class="c-kw">as</span> plt
+
+<span class="c-kw">def</span> <span class="c-fn">sigmoid</span>(z):
+    <span class="c-str">"""Sigmoid activation: maps any real number to (0,1)"""</span>
+    <span class="c-kw">return</span> <span class="c-num">1.0</span> / (<span class="c-num">1.0</span> + np.<span class="c-fn">exp</span>(-z))
+
+<span class="c-cm"># Test it:</span>
+<span class="c-fn">print</span>(<span class="c-fn">sigmoid</span>(<span class="c-num">0</span>))    <span class="c-cm"># 0.5</span>
+<span class="c-fn">print</span>(<span class="c-fn">sigmoid</span>(<span class="c-num">100</span>))  <span class="c-cm"># ≈ 1.0</span>
+<span class="c-fn">print</span>(<span class="c-fn">sigmoid</span>(-<span class="c-num">100</span>)) <span class="c-cm"># ≈ 0.0</span></pre>
+  </div>
+
+  <div class="code-block">
+    <span class="code-tag">step 2 — initialize parameters</span>
+    <pre><span class="c-kw">def</span> <span class="c-fn">initialize_parameters</span>(n_x):
+    <span class="c-str">"""
+    Initialize weights to zeros and bias to zero.
+    n_x: number of input features
+    Returns: w (n_x, 1), b (scalar)
+    """</span>
+    w = np.<span class="c-fn">zeros</span>((n_x, <span class="c-num">1</span>))  <span class="c-cm"># shape (n_x, 1)</span>
+    b = <span class="c-num">0.0</span>                  <span class="c-cm"># scalar</span>
+    <span class="c-kw">assert</span>(w.shape == (n_x, <span class="c-num">1</span>))
+    <span class="c-kw">return</span> w, b
+
+<span class="c-cm"># NOTE: For logistic regression, zero init is fine.</span>
+<span class="c-cm"># For deep NNs, we use small random values (not zeros) to break symmetry.</span></pre>
+  </div>
+
+  <div class="code-block">
+    <span class="code-tag">step 3 — forward and backward propagation</span>
+    <pre><span class="c-kw">def</span> <span class="c-fn">propagate</span>(w, b, X, Y):
+    <span class="c-str">"""
+    Forward pass: compute cost J
+    Backward pass: compute gradients dw, db
+    
+    X: (n_x, m)  — all training examples
+    Y: (1, m)    — all labels
+    """</span>
+    m = X.shape[<span class="c-num">1</span>]  <span class="c-cm"># number of training examples</span>
+    
+    <span class="c-cm">## FORWARD PASS</span>
+    Z = np.<span class="c-fn">dot</span>(w.T, X) + b       <span class="c-cm"># (1, m): linear activation</span>
+    A = <span class="c-fn">sigmoid</span>(Z)              <span class="c-cm"># (1, m): predictions ŷ</span>
+    
+    <span class="c-cm"># Cross-entropy cost</span>
+    cost = -(<span class="c-num">1</span>/m) * np.<span class="c-fn">sum</span>(
+        Y * np.<span class="c-fn">log</span>(A) + (<span class="c-num">1</span> - Y) * np.<span class="c-fn">log</span>(<span class="c-num">1</span> - A)
+    )
+    
+    <span class="c-cm">## BACKWARD PASS</span>
+    dZ = A - Y                          <span class="c-cm"># (1, m): error term</span>
+    dw = (<span class="c-num">1</span>/m) * np.<span class="c-fn">dot</span>(X, dZ.T)      <span class="c-cm"># (n_x, 1)</span>
+    db = (<span class="c-num">1</span>/m) * np.<span class="c-fn">sum</span>(dZ)           <span class="c-cm"># scalar</span>
+    
+    cost = np.<span class="c-fn">squeeze</span>(cost)  <span class="c-cm"># removes extra dimensions</span>
+    grads = {<span class="c-str">"dw"</span>: dw, <span class="c-str">"db"</span>: db}
+    <span class="c-kw">return</span> grads, cost</pre>
+  </div>
+
+  <div class="code-block">
+    <span class="code-tag">step 4 — gradient descent optimizer</span>
+    <pre><span class="c-kw">def</span> <span class="c-fn">optimize</span>(w, b, X, Y, num_iterations, learning_rate, print_cost=<span class="c-kw">False</span>):
+    <span class="c-str">"""
+    Run gradient descent for num_iterations steps.
+    Returns updated params and cost history for plotting.
+    """</span>
+    costs = []
+    
+    <span class="c-kw">for</span> i <span class="c-kw">in</span> <span class="c-fn">range</span>(num_iterations):
+        grads, cost = <span class="c-fn">propagate</span>(w, b, X, Y)
+        dw = grads[<span class="c-str">"dw"</span>]
+        db = grads[<span class="c-str">"db"</span>]
+        
+        <span class="c-cm"># Parameter update — SIMULTANEOUS update</span>
+        w = w - learning_rate * dw
+        b = b - learning_rate * db
+        
+        <span class="c-cm"># Record cost every 100 iterations</span>
+        <span class="c-kw">if</span> i % <span class="c-num">100</span> == <span class="c-num">0</span>:
+            costs.<span class="c-fn">append</span>(cost)
+            <span class="c-kw">if</span> print_cost:
+                <span class="c-fn">print</span>(<span class="c-str">f"Cost after iteration {i}: {cost:.6f}"</span>)
+    
+    params = {<span class="c-str">"w"</span>: w, <span class="c-str">"b"</span>: b}
+    grads  = {<span class="c-str">"dw"</span>: dw, <span class="c-str">"db"</span>: db}
+    <span class="c-kw">return</span> params, grads, costs</pre>
+  </div>
+
+  <div class="code-block">
+    <span class="code-tag">step 5 — predict function</span>
+    <pre"><span class="c-kw">def</span> <span class="c-fn">predict</span>(w, b, X):
+    <span class="c-str">"""
+    Predict labels for input X.
+    Returns Y_pred: (1, m) of 0s and 1s
+    """</span>
+    m = X.shape[<span class="c-num">1</span>]
+    Y_pred = np.<span class="c-fn">zeros</span>((<span class="c-num">1</span>, m))
+    
+    A = <span class="c-fn">sigmoid</span>(np.<span class="c-fn">dot</span>(w.T, X) + b)  <span class="c-cm"># (1, m) probabilities</span>
+    
+    <span class="c-cm"># Threshold at 0.5: probability ≥ 0.5 → predict class 1</span>
+    <span class="c-kw">for</span> i <span class="c-kw">in</span> <span class="c-fn">range</span>(m):
+        Y_pred[<span class="c-num">0</span>, i] = <span class="c-num">1</span> <span class="c-kw">if</span> A[<span class="c-num">0</span>, i] >= <span class="c-num">0.5</span> <span class="c-kw">else</span> <span class="c-num">0</span>
+    
+    <span class="c-cm"># Vectorized version (cleaner):</span>
+    <span class="c-cm"># Y_pred = (A >= 0.5).astype(float)</span>
+    
+    <span class="c-kw">return</span> Y_pred</pre>
+  </div>
+
+  <div class="code-block">
+    <span class="code-tag">step 6 — full model</span>
+    <pre><span class="c-kw">def</span> <span class="c-fn">model</span>(X_train, Y_train, X_test, Y_test, 
+           num_iterations=<span class="c-num">2000</span>, learning_rate=<span class="c-num">0.5</span>, print_cost=<span class="c-kw">False</span>):
+    <span class="c-str">"""Full pipeline: init → train → evaluate"""</span>
+    
+    n_x = X_train.shape[<span class="c-num">0</span>]   <span class="c-cm"># number of features</span>
+    
+    <span class="c-cm"># 1. Initialize</span>
+    w, b = <span class="c-fn">initialize_parameters</span>(n_x)
+    
+    <span class="c-cm"># 2. Train</span>
+    params, grads, costs = <span class="c-fn">optimize</span>(
+        w, b, X_train, Y_train, num_iterations, learning_rate, print_cost
+    )
+    w, b = params[<span class="c-str">"w"</span>], params[<span class="c-str">"b"</span>]
+    
+    <span class="c-cm"># 3. Predict</span>
+    Y_pred_train = <span class="c-fn">predict</span>(w, b, X_train)
+    Y_pred_test  = <span class="c-fn">predict</span>(w, b, X_test)
+    
+    <span class="c-cm"># 4. Accuracy</span>
+    train_acc = <span class="c-num">100</span> - np.<span class="c-fn">mean</span>(np.<span class="c-fn">abs</span>(Y_pred_train - Y_train)) * <span class="c-num">100</span>
+    test_acc  = <span class="c-num">100</span> - np.<span class="c-fn">mean</span>(np.<span class="c-fn">abs</span>(Y_pred_test  - Y_test))  * <span class="c-num">100</span>
+    
+    <span class="c-fn">print</span>(<span class="c-str">f"Train accuracy: {train_acc:.2f}%"</span>)
+    <span class="c-fn">print</span>(<span class="c-str">f"Test accuracy:  {test_acc:.2f}%"</span>)
+    
+    <span class="c-cm"># 5. Plot learning curve</span>
+    plt.<span class="c-fn">plot</span>(costs)
+    plt.<span class="c-fn">xlabel</span>(<span class="c-str">"Iterations (per 100)"</span>)
+    plt.<span class="c-fn">ylabel</span>(<span class="c-str">"Cost J"</span>)
+    plt.<span class="c-fn">title</span>(<span class="c-str">f"Learning rate = {learning_rate}"</span>)
+    plt.<span class="c-fn">show</span>()
+    
+    <span class="c-kw">return</span> {<span class="c-str">"costs"</span>: costs, <span class="c-str">"w"</span>: w, <span class="c-str">"b"</span>: b,
+            <span class="c-str">"Y_pred_test"</span>: Y_pred_test, <span class="c-str">"Y_pred_train"</span>: Y_pred_train}</pre>
+  </div>
+
+  <div class="card green">
+    <h3>Key NumPy Commands Reference</h3>
+    <table class="shortcut-table" style="margin:.5rem 0">
+      <thead><tr><th>Command</th><th>Purpose</th><th>Output Shape Example</th></tr></thead>
+      <tbody>
+        <tr><td>np.dot(A, B)</td><td>Matrix multiplication</td><td>(m,n)·(n,p) → (m,p)</td></tr>
+        <tr><td>np.sum(A, axis=0)</td><td>Sum along columns</td><td>(m,n) → (1,n)</td></tr>
+        <tr><td>np.sum(A, axis=1)</td><td>Sum along rows</td><td>(m,n) → (m,1)</td></tr>
+        <tr><td>A.reshape(m, n)</td><td>Reshape array</td><td>Any → (m,n)</td></tr>
+        <tr><td>np.squeeze(A)</td><td>Remove size-1 dims</td><td>(1,1) → scalar</td></tr>
+        <tr><td>np.zeros((m,n))</td><td>Zero matrix</td><td>(m,n)</td></tr>
+        <tr><td>np.random.randn(m,n)</td><td>Gaussian random</td><td>(m,n)</td></tr>
+        <tr><td>A.T</td><td>Transpose</td><td>(m,n) → (n,m)</td></tr>
+        <tr><td>np.exp(A)</td><td>Element-wise exp</td><td>same as A</td></tr>
+        <tr><td>np.log(A)</td><td>Element-wise log</td><td>same as A</td></tr>
+        <tr><td>np.abs(A)</td><td>Element-wise abs value</td><td>same as A</td></tr>
+        <tr><td>np.mean(A)</td><td>Mean of all elements</td><td>scalar</td></tr>
+        <tr><td>A.shape</td><td>Dimensions tuple</td><td>e.g. (12288, 209)</td></tr>
+        <tr><td>assert(condition)</td><td>Crash if false (debug)</td><td>None</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================ SECTION 12 -->
+<div class="section" id="s12">
+  <div class="section-header">
+    <div class="section-num">12</div>
+    <div class="section-meta">
+      <div class="section-label">Critical Takeaways</div>
+      <h2>The Most Important Things to Remember</h2>
+    </div>
+  </div>
+
+  <div class="memory">
+    <h3>Core Mental Models You Must Own</h3>
+    <ul>
+      <li>Neural networks learn by adjusting weights to minimize a cost function — this is gradient descent. Everything else is a detail on top of this.</li>
+      <li>The three pillars of why deep learning works now: data (more labelled examples), computation (GPUs), and algorithms (ReLU, better init, batch norm). Without all three, it doesn't work at scale.</li>
+      <li>Loss = error on one example. Cost = average error across all examples. You minimize cost, not loss.</li>
+      <li>The sigmoid output is a probability, not a decision. The decision (0 or 1) is made by thresholding at 0.5 (unless class imbalance or other considerations shift that threshold).</li>
+      <li>dz = (a − y) for logistic regression. This beautiful simplification is why cross-entropy + sigmoid is the standard choice for binary classification — the gradient is just "prediction minus truth".</li>
+      <li>Always store X as shape (nₓ, m) — features as rows, examples as columns. This convention enables clean matrix math and is standard throughout Andrew Ng's course and most literature.</li>
+      <li>Never use rank-1 arrays (n,) in neural network code. Always use explicit column vectors (n, 1). Use assert statements to catch shape bugs immediately.</li>
+      <li>Vectorization is not a nice-to-have — it is essential. A for-loop over training examples in Python will be 100-1000x slower than the equivalent NumPy operation.</li>
+      <li>The forward pass computes the output and cost. The backward pass computes gradients using the chain rule. These two passes together are forward/backpropagation.</li>
+      <li>Learning rate α is your most important hyperparameter in logistic regression. Too large = diverges. Too small = too slow. The right value is found by experimentation.</li>
+      <li>Superscript (i) = training example index. Superscript [l] = layer index. These are different and must not be confused.</li>
+      <li>For 64×64 RGB images: feature dimension = 64 × 64 × 3 = 12,288. The image is unrolled into a flat vector for the input layer.</li>
+    </ul>
+  </div>
+
+  <div class="card yellow" style="margin-top:1.5rem">
+    <h3>Quick Formulas Cheat Sheet</h3>
+    <div class="formula">Forward: z = wᵀx + b   →   a = σ(z) = 1/(1+e⁻ᶻ)</div>
+    <div class="formula">Loss: L = −[y·log(a) + (1−y)·log(1−a)]</div>
+    <div class="formula">Cost: J = (1/m) · Σᵢ L(a⁽ⁱ⁾, y⁽ⁱ⁾)</div>
+    <div class="formula">Gradient: dz = a − y   |   dw = (1/m)·X·dZᵀ   |   db = (1/m)·Σ dz</div>
+    <div class="formula">Update: w := w − α·dw   |   b := b − α·db</div>
+    <div class="formula">Vectorized Z: Z = wᵀX + b   →   shape (1, m)</div>
+  </div>
+</div>
+
+<div style="background:var(--ink);padding:1.5rem 2rem;text-align:center">
+  <p style="font-family:var(--head);font-size:.85rem;font-weight:600;color:#6b6860;letter-spacing:.08em;text-transform:uppercase">Deep Learning Specialization · Course 1 · Weeks 1 &amp; 2</p>
+  <p style="font-size:.8rem;color:#4a4845;margin-top:.25rem;font-family:var(--mono)">Neural Networks and Deep Learning · deeplearning.ai · Andrew Ng</p>
+</div>
+
+<script>
+function nav(el){
+  document.querySelectorAll('.toc a').forEach(a=>a.classList.remove('active'));
+  el.classList.add('active');
+  var id=el.getAttribute('href').substring(1);
+  var target=document.getElementById(id);
+  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  return false;
+}
+function showTab(id,btn){
+  var bar=btn.closest('.tab-bar');
+  var tabs=bar.nextElementSibling;
+  bar.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  var section=btn.closest('.section');
+  section.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('on'));
+  section.querySelector('#'+id).classList.add('on');
+}
+</script>
