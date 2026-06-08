@@ -1,10 +1,10 @@
 # 🧠 Deep Learning Specialization — Coursera (DeepLearning.AI)
 
-> **Instructor:** Andrew Ng &nbsp;|&nbsp; **Platform:** Coursera &nbsp;|&nbsp; **Status:** ✅ All 5 Courses Complete
+
 
 Implementation of all graded assignments from the [Deep Learning Specialization](https://www.coursera.org/specializations/deep-learning) by Andrew Ng and DeepLearning.AI. Covers everything from building neural networks from scratch with NumPy to sequence models with attention mechanisms.
 
-📜 **[View Certificate](#)** ← *(replace with your Coursera certificate link)*
+
 
 ---
 
