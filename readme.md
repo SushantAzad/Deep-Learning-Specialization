@@ -1,4 +1,4 @@
-# 🧠 Deep Learning Specialization — Coursera (DeepLearning.AI)
+# 🧠 Deep Learning Specialization — (DeepLearning.AI)
 
 
 
