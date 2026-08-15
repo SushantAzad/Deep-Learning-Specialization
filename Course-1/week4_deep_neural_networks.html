@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 4 — Deep Neural Networks</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f13;
+  --surface:#17171f;
+  --surface2:#1e1e28;
+  --surface3:#252532;
+  --border:#2e2e3e;
+  --border2:#3a3a52;
+  --accent:#7c6af7;
+  --accent2:#a594f9;
+  --accent3:#c4b5fd;
+  --teal:#2dd4bf;
+  --amber:#f59e0b;
+  --rose:#f43f5e;
+  --green:#22c55e;
+  --text:#e8e6f0;
+  --text2:#b0adc8;
+  --text3:#7a7894;
+  --code-bg:#0d0d14;
+  --nav-h:56px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.7;min-height:100vh}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:rgba(15,15,19,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:100;display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;gap:0;padding:0 1.5rem}
+nav::-webkit-scrollbar{display:none}
+.nav-link{white-space:nowrap;font-size:11.5px;font-weight:500;color:var(--text3);padding:6px 14px;border-radius:6px;cursor:pointer;transition:color .2s,background .2s;letter-spacing:.04em;text-transform:uppercase}
+.nav-link:hover,.nav-link.active{color:var(--accent3);background:rgba(124,106,247,.12)}
+.nav-brand{font-family:'Playfair Display',serif;font-size:15px;color:var(--accent2);margin-right:16px;white-space:nowrap;flex-shrink:0}
+
+/* ── LAYOUT ── */
+.container{max-width:900px;margin:0 auto;padding:calc(var(--nav-h) + 2rem) 2rem 4rem}
+
+/* ── HERO ── */
+.hero{padding:3rem 0 2.5rem;border-bottom:1px solid var(--border);margin-bottom:3rem}
+.hero-eyebrow{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.75rem}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,52px);line-height:1.15;color:var(--text);margin-bottom:1rem}
+.hero-title span{color:var(--accent2)}
+.hero-sub{font-size:15px;color:var(--text2);max-width:600px;line-height:1.8;margin-bottom:1.5rem}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:11px;font-weight:500;padding:4px 12px;border-radius:999px;border:1px solid var(--border2);color:var(--text2)}
+.tag.accent{background:rgba(124,106,247,.15);border-color:var(--accent);color:var(--accent3)}
+
+/* ── TOC ── */
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:3rem}
+.toc-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;cursor:pointer;transition:border-color .2s,background .2s;display:flex;align-items:center;gap:10px}
+.toc-item:hover{border-color:var(--accent);background:rgba(124,106,247,.08)}
+.toc-num{font-size:10px;font-weight:600;color:var(--accent);letter-spacing:.06em;min-width:20px}
+.toc-label{font-size:12.5px;color:var(--text2);line-height:1.4}
+
+/* ── SECTION ── */
+.section{margin-bottom:4rem;scroll-margin-top:calc(var(--nav-h) + 1.5rem)}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.section-pill{font-size:10px;font-weight:600;color:var(--accent);background:rgba(124,106,247,.12);border:1px solid rgba(124,106,247,.3);border-radius:999px;padding:3px 10px;letter-spacing:.06em;white-space:nowrap}
+.section h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--text)}
+.section-divider{height:1px;background:linear-gradient(90deg,var(--border2) 0%,transparent 100%);margin-bottom:1.5rem}
+
+h3{font-size:16px;font-weight:600;color:var(--text);margin:1.5rem 0 .6rem}
+h4{font-size:13px;font-weight:600;color:var(--accent3);text-transform:uppercase;letter-spacing:.06em;margin:.75rem 0 .4rem}
+p{color:var(--text2);line-height:1.8;margin-bottom:.9rem}
+
+/* ── FORMULA BOX ── */
+.formula{background:var(--code-bg);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:1rem 1.25rem;margin:.75rem 0;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--teal);line-height:1.9;overflow-x:auto}
+.formula .comment{color:var(--text3);font-style:italic}
+.formula .kw{color:var(--accent3)}
+.formula .hi{color:var(--amber)}
+
+/* ── CODE BLOCK ── */
+.code{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:.75rem 0}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:.5rem 1rem;border-bottom:1px solid var(--border);background:var(--surface)}
+.code-lang{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.code-copy{font-size:11px;color:var(--text3);cursor:pointer;padding:2px 8px;border-radius:4px;border:1px solid var(--border);background:transparent;transition:color .2s,border-color .2s}
+.code-copy:hover{color:var(--accent3);border-color:var(--accent)}
+.code-body{padding:1rem 1.25rem;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#c9d1d9;line-height:1.9;overflow-x:auto;white-space:pre}
+.code-body .cm{color:#6e7681;font-style:italic}
+.code-body .kw{color:#ff7b72}
+.code-body .fn{color:#d2a8ff}
+.code-body .st{color:#a5d6ff}
+.code-body .nm{color:#79c0ff}
+.code-body .hi{color:#f0b429}
+
+/* ── CALLOUT BOXES ── */
+.callout{border-radius:10px;padding:1rem 1.25rem;margin:.75rem 0;font-size:14px;line-height:1.75;display:flex;gap:12px}
+.callout-icon{font-size:16px;margin-top:2px;flex-shrink:0}
+.callout.analogy{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);color:#fcd34d}
+.callout.info{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25);color:#5eead4}
+.callout.warn{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25);color:#fda4af}
+.callout.tip{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);color:#86efac}
+
+/* ── DIMENSION TABLE ── */
+.dim-table{width:100%;border-collapse:collapse;font-size:13px;margin:.75rem 0}
+.dim-table th{background:var(--surface2);color:var(--text3);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;text-align:left;border:1px solid var(--border)}
+.dim-table td{padding:8px 12px;border:1px solid var(--border);color:var(--text2);font-family:'JetBrains Mono',monospace;font-size:12.5px}
+.dim-table tr:hover td{background:var(--surface2)}
+.dim-table td:first-child{color:var(--teal)}
+.dim-table td:nth-child(2){color:var(--accent3)}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:0}
+.step-item{display:flex;gap:0;position:relative}
+.step-item:not(:last-child) .step-line{position:absolute;left:15px;top:32px;bottom:0;width:1px;background:var(--border2)}
+.step-num{width:32px;height:32px;border-radius:50%;background:rgba(124,106,247,.15);border:1px solid var(--accent);color:var(--accent3);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;z-index:1}
+.step-content{padding:0 0 1.5rem 1rem;flex:1}
+.step-content h4{margin-top:4px;margin-bottom:4px;font-size:14px;color:var(--text)}
+.step-content p{font-size:13.5px;margin-bottom:0}
+
+/* ── COMPARISON GRID ── */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.75rem 0}
+.compare-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem}
+.compare-card h4{margin-bottom:.5rem;font-size:13px}
+.compare-card ul{list-style:none;padding:0}
+.compare-card li{font-size:13px;color:var(--text2);padding:3px 0;display:flex;gap:6px}
+.compare-card li::before{content:'→';color:var(--accent);flex-shrink:0}
+
+/* ── ARCHITECTURE VISUAL ── */
+.arch-visual{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin:.75rem 0;overflow-x:auto}
+.arch-layers{display:flex;align-items:center;gap:0;justify-content:center;padding:.5rem 0}
+.arch-layer{display:flex;flex-direction:column;align-items:center;gap:6px}
+.arch-nodes{display:flex;flex-direction:column;gap:5px}
+.arch-node{width:28px;height:28px;border-radius:50%;border:2px solid var(--border2);background:var(--surface2);transition:transform .2s}
+.arch-node:hover{transform:scale(1.2)}
+.arch-node.input{border-color:var(--teal);background:rgba(45,212,191,.12)}
+.arch-node.hidden1{border-color:var(--accent);background:rgba(124,106,247,.12)}
+.arch-node.hidden2{border-color:var(--amber);background:rgba(245,158,11,.12)}
+.arch-node.output{border-color:var(--rose);background:rgba(244,63,94,.12)}
+.arch-arrow{color:var(--border2);font-size:18px;padding:0 4px;margin-top:-12px}
+.arch-label{font-size:10.5px;color:var(--text3);text-align:center;margin-top:4px;font-family:'JetBrains Mono',monospace}
+.arch-label span{color:var(--accent3);font-weight:600}
+
+/* ── PARAM vs HYPERPARAM TABLE ── */
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.75rem 0}
+.ph-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.ph-card-head{padding:.6rem 1rem;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.ph-card-head.param{background:rgba(45,212,191,.1);color:var(--teal);border-bottom:1px solid rgba(45,212,191,.2)}
+.ph-card-head.hyper{background:rgba(245,158,11,.1);color:var(--amber);border-bottom:1px solid rgba(245,158,11,.2)}
+.ph-card ul{list-style:none;padding:.75rem 1rem}
+.ph-card li{font-size:13px;color:var(--text2);padding:3px 0;display:flex;gap:8px}
+.ph-card li span.bullet-param{color:var(--teal)}
+.ph-card li span.bullet-hyper{color:var(--amber)}
+
+/* ── IQ SECTION ── */
+.iq-list{display:flex;flex-direction:column;gap:0}
+.iq-item{border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden;cursor:pointer}
+.iq-header{display:flex;align-items:flex-start;gap:12px;padding:1rem;background:var(--surface)}
+.iq-q{font-size:13.5px;font-weight:500;color:var(--text);flex:1;line-height:1.6}
+.iq-badge{font-size:10px;font-weight:600;color:var(--accent3);background:rgba(124,106,247,.15);border:1px solid rgba(124,106,247,.3);border-radius:999px;padding:2px 8px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.iq-chevron{color:var(--text3);transition:transform .25s;flex-shrink:0;font-size:14px;margin-top:3px}
+.iq-body{max-height:0;overflow:hidden;transition:max-height .3s ease,padding .25s}
+.iq-body.open{max-height:500px;padding:.75rem 1rem 1rem 3rem}
+.iq-body p{font-size:13.5px;color:var(--text2);margin-bottom:0}
+.iq-item.expanded .iq-chevron{transform:rotate(180deg)}
+.iq-item.expanded .iq-header{background:rgba(124,106,247,.06)}
+
+/* ── KEY TAKEAWAYS ── */
+.key-section{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:1.5rem;margin-top:2rem}
+.key-section h3{color:var(--amber);font-family:'Playfair Display',serif;font-size:20px;margin-bottom:1rem;margin-top:0}
+.key-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.key-item{display:flex;gap:8px;padding:.5rem .75rem;border-radius:8px;background:var(--surface2);font-size:13px;color:var(--text2);line-height:1.6;align-items:flex-start}
+.key-star{color:var(--amber);flex-shrink:0;font-size:12px;margin-top:2px}
+
+/* ── INLINE CODE ── */
+code{font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(124,106,247,.12);color:var(--accent3);padding:1px 5px;border-radius:4px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── PROGRESS BAR ── */
+#progress{position:fixed;top:var(--nav-h);left:0;height:2px;background:var(--accent);z-index:200;transition:width .1s linear;width:0}
+
+/* ── COPY TOAST ── */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--surface2);color:var(--green);border:1px solid var(--green);border-radius:8px;padding:.5rem 1rem;font-size:12.5px;transform:translateY(60px);opacity:0;transition:all .3s;z-index:999}
+#toast.show{transform:translateY(0);opacity:1}
+
+@media(max-width:640px){
+  .compare-grid,.ph-grid,.key-grid{grid-template-columns:1fr}
+  .container{padding-top:calc(var(--nav-h)+1rem);padding-left:1rem;padding-right:1rem}
+  .hero-title{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="toast">Copied to clipboard</div>
+
+<nav id="navbar">
+  <span class="nav-brand">W4 · DNN</span>
+  <span class="nav-link active" onclick="scrollTo('s1')">L-layer NN</span>
+  <span class="nav-link" onclick="scrollTo('s2')">Forward Prop</span>
+  <span class="nav-link" onclick="scrollTo('s3')">Matrix Dims</span>
+  <span class="nav-link" onclick="scrollTo('s4')">Why Deep?</span>
+  <span class="nav-link" onclick="scrollTo('s5')">Building Blocks</span>
+  <span class="nav-link" onclick="scrollTo('s6')">Forward+Backward</span>
+  <span class="nav-link" onclick="scrollTo('s7')">Params vs Hyper</span>
+  <span class="nav-link" onclick="scrollTo('s8')">Implementation</span>
+  <span class="nav-link" onclick="scrollTo('s9')">Interview Qs</span>
+  <span class="nav-link" onclick="scrollTo('s10')">Key Takeaways</span>
+</nav>
+
+<div class="container">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Deep Learning Specialization · Course 1 · Week 4</div>
+  <h1 class="hero-title">Deep Neural<br><span>Networks</span></h1>
+  <p class="hero-sub">Building an L-layer deep network from scratch. Forward and backward propagation generalized to any depth, matrix dimension rules, why depth matters, and the full step-by-step implementation from the assignment.</p>
+  <div class="tag-row">
+    <span class="tag accent">L-layer DNN</span>
+    <span class="tag">Forward Prop</span>
+    <span class="tag">Backpropagation</span>
+    <span class="tag">Matrix Dimensions</span>
+    <span class="tag">Why Deep?</span>
+    <span class="tag">Hyperparameters</span>
+    <span class="tag">Interview Ready</span>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc-grid">
+  <div class="toc-item" onclick="scrollTo('s1')"><span class="toc-num">01</span><span class="toc-label">Deep L-layer Neural Network</span></div>
+  <div class="toc-item" onclick="scrollTo('s2')"><span class="toc-num">02</span><span class="toc-label">Forward Propagation in Deep Net</span></div>
+  <div class="toc-item" onclick="scrollTo('s3')"><span class="toc-num">03</span><span class="toc-label">Getting Matrix Dimensions Right</span></div>
+  <div class="toc-item" onclick="scrollTo('s4')"><span class="toc-num">04</span><span class="toc-label">Why Deep Representations?</span></div>
+  <div class="toc-item" onclick="scrollTo('s5')"><span class="toc-num">05</span><span class="toc-label">Building Blocks of Deep NNs</span></div>
+  <div class="toc-item" onclick="scrollTo('s6')"><span class="toc-num">06</span><span class="toc-label">Forward and Backward Propagation</span></div>
+  <div class="toc-item" onclick="scrollTo('s7')"><span class="toc-num">07</span><span class="toc-label">Parameters vs Hyperparameters</span></div>
+  <div class="toc-item" onclick="scrollTo('s8')"><span class="toc-num">08</span><span class="toc-label">Full Implementation</span></div>
+  <div class="toc-item" onclick="scrollTo('s9')"><span class="toc-num">09</span><span class="toc-label">Interview Questions</span></div>
+  <div class="toc-item" onclick="scrollTo('s10')"><span class="toc-num">10</span><span class="toc-label">Most Important to Remember</span></div>
+</div>
+
+<!-- S1 -->
+<div class="section" id="s1">
+  <div class="section-header"><span class="section-pill">01</span><h2>Deep L-layer Neural Network</h2></div>
+  <div class="section-divider"></div>
+
+  <p>A deep neural network is simply a neural network with <strong>more than one hidden layer</strong>. The letter <strong>L</strong> is used to denote the total number of layers (not counting the input layer). Moving from shallow to deep is not a gimmick — deep networks can represent vastly more complex functions with far fewer neurons than a single hidden layer would require.</p>
+
+  <div class="callout analogy"><span class="callout-icon">💡</span><div><strong>Analogy:</strong> Think of building a skyscraper vs a bungalow. A bungalow can have a huge footprint (many neurons in one layer), but a skyscraper stacks levels (layers) to reach the same height on a much smaller plot. Depth lets you achieve complex representations efficiently.</div></div>
+
+  <!-- Architecture visual -->
+  <div class="arch-visual">
+    <p style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:1rem;letter-spacing:.06em;text-transform:uppercase">4-layer deep neural network (L=4)</p>
+    <div class="arch-layers">
+      <div class="arch-layer">
+        <div class="arch-nodes">
+          <div class="arch-node input"></div><div class="arch-node input"></div><div class="arch-node input"></div>
+        </div>
+        <div class="arch-label">Input<br><span>a[0]=x</span><br>n[0]=3</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-layer">
+        <div class="arch-nodes">
+          <div class="arch-node hidden1"></div><div class="arch-node hidden1"></div><div class="arch-node hidden1"></div><div class="arch-node hidden1"></div><div class="arch-node hidden1"></div>
+        </div>
+        <div class="arch-label">Layer 1<br><span>a[1]</span><br>n[1]=5</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-layer">
+        <div class="arch-nodes">
+          <div class="arch-node hidden1"></div><div class="arch-node hidden1"></div><div class="arch-node hidden1"></div><div class="arch-node hidden1"></div><div class="arch-node hidden1"></div>
+        </div>
+        <div class="arch-label">Layer 2<br><span>a[2]</span><br>n[2]=5</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-layer">
+        <div class="arch-nodes">
+          <div class="arch-node hidden2"></div><div class="arch-node hidden2"></div><div class="arch-node hidden2"></div>
+        </div>
+        <div class="arch-label">Layer 3<br><span>a[3]</span><br>n[3]=3</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-layer">
+        <div class="arch-nodes"><div class="arch-node output"></div></div>
+        <div class="arch-label">Layer 4<br><span>a[4]=ŷ</span><br>n[4]=1</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Notation — know this cold</h3>
+  <div class="formula">
+<span class="hi">L</span>       = total number of layers (not counting input). Above: L=4
+<span class="hi">n[l]</span>    = number of units in layer l
+<span class="hi">a[l]</span>    = activations in layer l = g[l](z[l])
+<span class="hi">W[l]</span>    = weight matrix for layer l → shape: (n[l], n[l-1])
+<span class="hi">b[l]</span>    = bias vector for layer l  → shape: (n[l], 1)
+<span class="hi">a[0]</span>    = X   (input)
+<span class="hi">a[L]</span>    = ŷ  (output prediction)
+
+Example 4-layer net notation:
+n[0]=3, n[1]=5, n[2]=5, n[3]=3, n[4]=1
+  </div>
+
+  <div class="callout info"><span class="callout-icon">ℹ</span><div>When people say "a 4-layer network" they mean 4 layers including the output layer but NOT the input layer. The input layer is layer 0. This is the standard deeplearning.ai convention.</div></div>
+</div>
+
+<!-- S2 -->
+<div class="section" id="s2">
+  <div class="section-header"><span class="section-pill">02</span><h2>Forward Propagation in a Deep Network</h2></div>
+  <div class="section-divider"></div>
+
+  <p>For a single training example, forward propagation at each layer l computes exactly two things: a linear combination z[l], then an activation a[l]. This repeats from layer 1 to layer L.</p>
+
+  <h3>Single-example equations (per layer l)</h3>
+  <div class="formula">
+<span class="kw">for</span> l = 1 to L:
+    z<span class="hi">[l]</span> = W<span class="hi">[l]</span> · a<span class="hi">[l-1]</span> + b<span class="hi">[l]</span>     <span class="comment">← linear step</span>
+    a<span class="hi">[l]</span> = g<span class="hi">[l]</span>(z<span class="hi">[l]</span>)                   <span class="comment">← activation step</span>
+
+Output: ŷ = a<span class="hi">[L]</span>
+  </div>
+
+  <h3>Vectorized (across m training examples)</h3>
+  <div class="formula">
+A<span class="hi">[0]</span> = X     <span class="comment">← shape (n[0], m)</span>
+
+<span class="kw">for</span> l = 1 to L:
+    Z<span class="hi">[l]</span> = W<span class="hi">[l]</span> · A<span class="hi">[l-1]</span> + b<span class="hi">[l]</span>    <span class="comment">← shape (n[l], m)</span>
+    A<span class="hi">[l]</span> = g<span class="hi">[l]</span>(Z<span class="hi">[l]</span>)                 <span class="comment">← shape (n[l], m)</span>
+
+ŷ = A<span class="hi">[L]</span>    <span class="comment">← shape (n[L], m)</span>
+  </div>
+
+  <div class="callout info"><span class="callout-icon">ℹ</span><div>The vectorized form is identical to the single-example form — just replace lowercase a with uppercase A (matrix of all examples stacked as columns). This is the power of vectorization: the loop structure doesn't change.</div></div>
+
+  <h3>One unavoidable for-loop</h3>
+  <p>You cannot eliminate the for-loop over layers l = 1 to L. Vectorization removes the for-loop over training examples (replaced by matrix multiplication), but not over layers. Each layer depends on the previous one's output, so they must be computed sequentially.</p>
+</div>
+
+<!-- S3 -->
+<div class="section" id="s3">
+  <div class="section-header"><span class="section-pill">03</span><h2>Getting Matrix Dimensions Right</h2></div>
+  <div class="section-divider"></div>
+
+  <p>Dimension bugs are the #1 source of implementation errors in deep learning. Memorize these rules and your code will almost never fail a shape check.</p>
+
+  <h3>Rules for every layer l</h3>
+  <div class="formula">
+W<span class="hi">[l]</span>  :  (<span class="hi">n[l]</span>, n[l-1])       <span class="comment">← rows = this layer's units, cols = prev layer's units</span>
+b<span class="hi">[l]</span>  :  (<span class="hi">n[l]</span>, 1)           <span class="comment">← column vector, one bias per unit</span>
+z<span class="hi">[l]</span>  :  (<span class="hi">n[l]</span>, 1)           <span class="comment">← single example</span>
+Z<span class="hi">[l]</span>  :  (<span class="hi">n[l]</span>, m)           <span class="comment">← vectorized, m examples</span>
+a<span class="hi">[l]</span>  :  (<span class="hi">n[l]</span>, 1)           <span class="comment">← single example</span>
+A<span class="hi">[l]</span>  :  (<span class="hi">n[l]</span>, m)           <span class="comment">← vectorized, m examples</span>
+
+dW<span class="hi">[l]</span> :  same shape as W<span class="hi">[l]</span>  =  (n[l], n[l-1])
+db<span class="hi">[l]</span> :  same shape as b<span class="hi">[l]</span>  =  (n[l], 1)
+  </div>
+
+  <h3>Full dimension table — example: [3, 5, 5, 3, 1]</h3>
+  <table class="dim-table">
+    <thead><tr><th>Layer l</th><th>W[l] shape</th><th>b[l] shape</th><th>Z[l] / A[l] shape</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>(5, 3)</td><td>(5, 1)</td><td>(5, m)</td></tr>
+      <tr><td>2</td><td>(5, 5)</td><td>(5, 1)</td><td>(5, m)</td></tr>
+      <tr><td>3</td><td>(3, 5)</td><td>(3, 1)</td><td>(3, m)</td></tr>
+      <tr><td>4</td><td>(1, 3)</td><td>(1, 1)</td><td>(1, m)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip"><span class="callout-icon">✓</span><div><strong>Quick sanity check:</strong> For Z[l] = W[l]·A[l-1] + b[l] to work: (n[l], n[l-1]) × (n[l-1], m) = (n[l], m). The inner dimensions must match. If they don't, your W is transposed or you have the wrong architecture.</div></div>
+
+  <div class="callout warn"><span class="callout-icon">⚠</span><div>Gradient shapes ALWAYS match the original parameter shapes. dW[l] is (n[l], n[l-1]) just like W[l]. db[l] is (n[l], 1) just like b[l]. If your gradient shape doesn't match the parameter shape, there is a bug in your backprop.</div></div>
+</div>
+
+<!-- S4 -->
+<div class="section" id="s4">
+  <div class="section-header"><span class="section-pill">04</span><h2>Why Deep Representations?</h2></div>
+  <div class="section-divider"></div>
+
+  <p>Depth is not just about adding more capacity. Deep networks learn <strong>hierarchical representations</strong> — early layers detect simple patterns, and later layers combine those patterns into increasingly complex concepts.</p>
+
+  <h3>The face recognition example</h3>
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h4 style="color:var(--teal)">Layer 1 — simple features</h4>
+      <ul>
+        <li>Edges and lines</li>
+        <li>Orientation detectors</li>
+        <li>Low-level texture patterns</li>
+      </ul>
+    </div>
+    <div class="compare-card">
+      <h4 style="color:var(--accent3)">Layer 2 — parts</h4>
+      <ul>
+        <li>Eyes, noses, mouth shapes</li>
+        <li>Combinations of edges → face parts</li>
+        <li>Partial spatial structures</li>
+      </ul>
+    </div>
+    <div class="compare-card">
+      <h4 style="color:var(--amber)">Layer 3+ — complex features</h4>
+      <ul>
+        <li>Full face shapes</li>
+        <li>Identity-specific features</li>
+        <li>Abstract face representations</li>
+      </ul>
+    </div>
+    <div class="compare-card">
+      <h4 style="color:var(--rose)">Audio: same principle</h4>
+      <ul>
+        <li>Layer 1: low-level waveforms</li>
+        <li>Layer 2: phonemes (C, A, T)</li>
+        <li>Layer 3: words → sentences</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout analogy"><span class="callout-icon">💡</span><div><strong>Analogy:</strong> Learning a language. You start with individual letters, then syllables, then words, then sentences. No one learns "I want coffee" as a single atomic unit — you build it up from simpler pieces. Deep networks do the same with data.</div></div>
+
+  <h3>Circuit theory argument</h3>
+  <p>There are functions that a deep network (L layers) can compute with O(log n) units that a shallow network would need O(2<sup>n</sup>) units to replicate. The classic example is computing XOR on n bits — a deep network does it in O(log n) nodes; a 1-hidden-layer network needs exponentially many neurons. Depth gives you exponential efficiency in representational capacity.</p>
+
+  <div class="callout info"><span class="callout-icon">ℹ</span><div>Despite the theoretical power of depth, don't blindly add layers. Start simple (logistic regression, then 1-2 hidden layers) and only go deeper when simpler models plateau. Empirical evidence should drive depth decisions.</div></div>
+</div>
+
+<!-- S5 -->
+<div class="section" id="s5">
+  <div class="section-header"><span class="section-pill">05</span><h2>Building Blocks of Deep Neural Networks</h2></div>
+  <div class="section-divider"></div>
+
+  <p>Every layer in a deep network has two atomic operations: a <strong>forward function</strong> and a <strong>backward function</strong>. When you stack L layers, training becomes a matter of calling forward on each layer left-to-right, then backward on each layer right-to-left.</p>
+
+  <h3>Per-layer building block</h3>
+  <div class="formula">
+<span class="comment">─── FORWARD FUNCTION (layer l) ───</span>
+Input:   a<span class="hi">[l-1]</span>
+Output:  a<span class="hi">[l]</span>
+Cache:   z<span class="hi">[l]</span>  (MUST be saved for backward pass)
+
+Compute: z<span class="hi">[l]</span> = W<span class="hi">[l]</span> · a<span class="hi">[l-1]</span> + b<span class="hi">[l]</span>
+         a<span class="hi">[l]</span> = g<span class="hi">[l]</span>(z<span class="hi">[l]</span>)
+
+<span class="comment">─── BACKWARD FUNCTION (layer l) ───</span>
+Input:   da<span class="hi">[l]</span>,  cache(z<span class="hi">[l]</span>)
+Output:  da<span class="hi">[l-1]</span>,  dW<span class="hi">[l]</span>,  db<span class="hi">[l]</span>
+
+Compute: dz<span class="hi">[l]</span>  = da<span class="hi">[l]</span> * g'<span class="hi">[l]</span>(z<span class="hi">[l]</span>)      <span class="comment">← * = element-wise</span>
+         dW<span class="hi">[l]</span>  = (1/m) · dz<span class="hi">[l]</span> · a<span class="hi">[l-1]T</span>
+         db<span class="hi">[l]</span>  = (1/m) · sum(dz<span class="hi">[l]</span>, axis=1, keepdims=True)
+         da<span class="hi">[l-1]</span> = W<span class="hi">[l]T</span> · dz<span class="hi">[l]</span>
+  </div>
+
+  <div class="callout warn"><span class="callout-icon">⚠</span><div>The cache from forward propagation is NOT optional. z[l] must be saved during forward pass and retrieved during backward pass to compute g'[l](z[l]). Without it, you cannot compute the gradients. This is why linear_forward and linear_activation_forward both return a cache tuple.</div></div>
+
+  <h3>The full training loop in one view</h3>
+  <div class="steps">
+    <div class="step-item">
+      <div class="step-line"></div>
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Initialize parameters</h4>
+        <p>Randomly initialize W[l] (small values) and zero-initialize b[l] for all layers l = 1 to L.</p>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-line"></div>
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Forward propagation</h4>
+        <p>For l = 1 to L, compute Z[l] = W[l]·A[l-1] + b[l] and A[l] = g[l](Z[l]). Cache all Z[l] values.</p>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-line"></div>
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Compute cost J</h4>
+        <p>J = -(1/m) · Σ [y·log(a[L]) + (1-y)·log(1-a[L])]  using the output A[L] = ŷ.</p>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-line"></div>
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Backward propagation</h4>
+        <p>Start from dA[L] = -(Y/AL) + (1-Y)/(1-AL). Then for l = L down to 1, use the backward function to compute dW[l], db[l], dA[l-1].</p>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>Update parameters</h4>
+        <p>W[l] -= α · dW[l] and b[l] -= α · db[l] for all layers. Repeat steps 2–5 for num_iterations.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S6 -->
+<div class="section" id="s6">
+  <div class="section-header"><span class="section-pill">06</span><h2>Forward and Backward Propagation — Full Equations</h2></div>
+  <div class="section-divider"></div>
+
+  <h3>Forward propagation summary (vectorized)</h3>
+  <div class="formula">
+Z<span class="hi">[1]</span> = W<span class="hi">[1]</span>·X + b<span class="hi">[1]</span>             A<span class="hi">[1]</span> = g<span class="hi">[1]</span>(Z<span class="hi">[1]</span>)
+Z<span class="hi">[2]</span> = W<span class="hi">[2]</span>·A<span class="hi">[1]</span> + b<span class="hi">[2]</span>          A<span class="hi">[2]</span> = g<span class="hi">[2]</span>(Z<span class="hi">[2]</span>)
+...
+Z<span class="hi">[L]</span> = W<span class="hi">[L]</span>·A<span class="hi">[L-1]</span> + b<span class="hi">[L]</span>       A<span class="hi">[L]</span> = g<span class="hi">[L]</span>(Z<span class="hi">[L]</span>) = ŷ
+  </div>
+
+  <h3>Backward propagation summary (vectorized)</h3>
+  <div class="formula">
+<span class="comment">── Starting point (output layer, cross-entropy loss) ──</span>
+dA<span class="hi">[L]</span>     = -(Y/A<span class="hi">[L]</span>) + (1-Y)/(1-A<span class="hi">[L]</span>)
+
+<span class="comment">── General backward step for layer l ──</span>
+dZ<span class="hi">[l]</span>     = dA<span class="hi">[l]</span> * g'<span class="hi">[l]</span>(Z<span class="hi">[l]</span>)                     <span class="comment">← element-wise *</span>
+dW<span class="hi">[l]</span>     = (1/m) · dZ<span class="hi">[l]</span> · A<span class="hi">[l-1]T</span>
+db<span class="hi">[l]</span>     = (1/m) · np.sum(dZ<span class="hi">[l]</span>, axis=1, keepdims=True)
+dA<span class="hi">[l-1]</span>  = W<span class="hi">[l]T</span> · dZ<span class="hi">[l]</span>                             <span class="comment">← feeds into next backward step</span>
+
+<span class="comment">── Activation derivatives used in dZ[l] ──</span>
+sigmoid: g'(Z) = A * (1-A)
+relu:    g'(Z) = (Z > 0).astype(float)
+  </div>
+</div>
+
+<!-- S7 -->
+<div class="section" id="s7">
+  <div class="section-header"><span class="section-pill">07</span><h2>Parameters vs Hyperparameters</h2></div>
+  <div class="section-divider"></div>
+
+  <p>This distinction is critical and comes up in almost every ML interview. Parameters are learned from data by gradient descent. Hyperparameters are set by you before training — they control how learning happens.</p>
+
+  <div class="ph-grid">
+    <div class="ph-card">
+      <div class="ph-card-head param">Parameters (learned)</div>
+      <ul>
+        <li><span class="bullet-param">→</span> W[1], b[1] (layer 1 weights & biases)</li>
+        <li><span class="bullet-param">→</span> W[2], b[2] (layer 2 weights & biases)</li>
+        <li><span class="bullet-param">→</span> W[l], b[l] for all l up to L</li>
+        <li><span class="bullet-param">→</span> Updated by gradient descent automatically</li>
+        <li><span class="bullet-param">→</span> Their final values determine the model's behavior</li>
+      </ul>
+    </div>
+    <div class="ph-card">
+      <div class="ph-card-head hyper">Hyperparameters (you set)</div>
+      <ul>
+        <li><span class="bullet-hyper">→</span> Learning rate α</li>
+        <li><span class="bullet-hyper">→</span> Number of iterations</li>
+        <li><span class="bullet-hyper">→</span> Number of hidden layers L</li>
+        <li><span class="bullet-hyper">→</span> Hidden units per layer n[l]</li>
+        <li><span class="bullet-hyper">→</span> Choice of activation function g[l]</li>
+        <li><span class="bullet-hyper">→</span> Mini-batch size, momentum, regularization λ</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout analogy"><span class="callout-icon">💡</span><div><strong>Analogy:</strong> Think of baking. The hyperparameters are oven temperature, baking time, and which pan you use — you set these before you start. The parameters are the final texture and crumb structure of the bread — the oven figures those out during baking.</div></div>
+
+  <h3>Applied DL is an empirical process</h3>
+  <p>There is no universal formula for picking the right hyperparameters. The correct approach is: try an idea → code it → run experiments → look at the cost curve → adjust. This cycle of Idea → Code → Experiment is the core loop of applied deep learning. Even expert practitioners go through many iterations.</p>
+
+  <div class="callout info"><span class="callout-icon">ℹ</span><div>Hyperparameters from computer vision problems often don't transfer directly to NLP or audio. Always start fresh when moving to a new domain. Your intuition about learning rates from one domain may be completely wrong in another.</div></div>
+</div>
+
+<!-- S8 -->
+<div class="section" id="s8">
+  <div class="section-header"><span class="section-pill">08</span><h2>Full Implementation — Step by Step</h2></div>
+  <div class="section-divider"></div>
+
+  <p>This is the complete working code from the <em>Building your Deep Neural Network Step by Step</em> assignment. Every function builds on the last to eventually form a general L-layer network.</p>
+
+  <h3>Step 1 — Initialize parameters (2-layer)</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="cm"># For a 2-layer network (logistic regression + 1 hidden layer)</span>
+<span class="kw">def</span> <span class="fn">initialize_parameters</span>(n_x, n_h, n_y):
+    np.random.seed(<span class="nm">1</span>)
+    W1 = np.random.randn(n_h, n_x) * <span class="nm">0.01</span>   <span class="cm"># (n_h, n_x)</span>
+    b1 = np.zeros((n_h, <span class="nm">1</span>))                  <span class="cm"># (n_h, 1)</span>
+    W2 = np.random.randn(n_y, n_h) * <span class="nm">0.01</span>   <span class="cm"># (n_y, n_h)</span>
+    b2 = np.zeros((n_y, <span class="nm">1</span>))                  <span class="cm"># (n_y, 1)</span>
+    parameters = {<span class="st">"W1"</span>: W1, <span class="st">"b1"</span>: b1, <span class="st">"W2"</span>: W2, <span class="st">"b2"</span>: b2}
+    <span class="kw">return</span> parameters</div>
+  </div>
+
+  <h3>Step 2 — Initialize parameters (L-layer general)</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="cm"># layer_dims = [n_x, n_h1, n_h2, ..., n_y]</span>
+<span class="cm"># e.g. [3, 5, 5, 3, 1] for the 4-layer network above</span>
+<span class="kw">def</span> <span class="fn">initialize_parameters_deep</span>(layer_dims):
+    np.random.seed(<span class="nm">3</span>)
+    parameters = {}
+    L = len(layer_dims)          <span class="cm"># number of layers including input</span>
+    <span class="kw">for</span> l <span class="kw">in</span> range(<span class="nm">1</span>, L):
+        parameters[<span class="st">'W'</span> + str(l)] = np.random.randn(
+            layer_dims[l], layer_dims[l-<span class="nm">1</span>]) * <span class="nm">0.01</span>
+        parameters[<span class="st">'b'</span> + str(l)] = np.zeros((layer_dims[l], <span class="nm">1</span>))
+    <span class="kw">return</span> parameters
+
+<span class="cm"># Usage:</span>
+parameters = initialize_parameters_deep([<span class="nm">3</span>, <span class="nm">5</span>, <span class="nm">5</span>, <span class="nm">3</span>, <span class="nm">1</span>])
+<span class="cm"># Creates: W1(5,3) b1(5,1) W2(5,5) b2(5,1) W3(3,5) b3(3,1) W4(1,3) b4(1,1)</span></div>
+  </div>
+
+  <h3>Step 3 — Linear forward (one layer's linear step)</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="kw">def</span> <span class="fn">linear_forward</span>(A, W, b):
+    <span class="cm">"""
+    A — activations from previous layer, shape (n[l-1], m)
+    W — weights, shape (n[l], n[l-1])
+    b — bias, shape (n[l], 1)
+    Returns Z (n[l], m) and cache (A, W, b)
+    """</span>
+    Z = np.dot(W, A) + b         <span class="cm"># shape: (n[l], m)</span>
+    cache = (A, W, b)            <span class="cm"># saved for backward pass</span>
+    <span class="kw">return</span> Z, cache</div>
+  </div>
+
+  <h3>Step 4 — Linear activation forward (linear + activation combined)</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="kw">def</span> <span class="fn">linear_activation_forward</span>(A_prev, W, b, activation):
+    <span class="kw">if</span> activation == <span class="st">"sigmoid"</span>:
+        Z, linear_cache = linear_forward(A_prev, W, b)
+        A, activation_cache = sigmoid(Z)        <span class="cm"># returns (A, Z)</span>
+    <span class="kw">elif</span> activation == <span class="st">"relu"</span>:
+        Z, linear_cache = linear_forward(A_prev, W, b)
+        A, activation_cache = relu(Z)           <span class="cm"># returns (A, Z)</span>
+    cache = (linear_cache, activation_cache)    <span class="cm"># ((A_prev,W,b), Z)</span>
+    <span class="kw">return</span> A, cache</div>
+  </div>
+
+  <h3>Step 5 — L-model forward (full forward pass)</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="cm"># Pattern: [LINEAR → RELU] × (L-1), then LINEAR → SIGMOID</span>
+<span class="kw">def</span> <span class="fn">L_model_forward</span>(X, parameters):
+    caches = []
+    A = X
+    L = len(parameters) // <span class="nm">2</span>    <span class="cm"># number of layers (W1..WL)</span>
+
+    <span class="cm"># Hidden layers: ReLU activation</span>
+    <span class="kw">for</span> l <span class="kw">in</span> range(<span class="nm">1</span>, L):
+        A_prev = A
+        A, cache = linear_activation_forward(
+            A_prev,
+            parameters[<span class="st">"W"</span> + str(l)],
+            parameters[<span class="st">"b"</span> + str(l)],
+            activation=<span class="st">"relu"</span>
+        )
+        caches.append(cache)
+
+    <span class="cm"># Output layer: sigmoid activation</span>
+    AL, cache = linear_activation_forward(
+        A,
+        parameters[<span class="st">"W"</span> + str(L)],
+        parameters[<span class="st">"b"</span> + str(L)],
+        activation=<span class="st">"sigmoid"</span>
+    )
+    caches.append(cache)
+
+    <span class="kw">return</span> AL, caches   <span class="cm"># AL=predictions, caches=all cached values</span></div>
+  </div>
+
+  <h3>Step 6 — Compute cost</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="kw">def</span> <span class="fn">compute_cost</span>(AL, Y):
+    m = Y.shape[<span class="nm">1</span>]
+    cost = (-<span class="nm">1</span>/m) * (
+        np.dot(Y, np.log(AL).T) +
+        np.dot(<span class="nm">1</span>-Y, np.log(<span class="nm">1</span>-AL).T)
+    )
+    cost = np.squeeze(cost)     <span class="cm"># [[0.693]] → 0.693</span>
+    <span class="kw">return</span> cost</div>
+  </div>
+
+  <h3>Step 7 — Linear backward (one layer's gradient computation)</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="kw">def</span> <span class="fn">linear_backward</span>(dZ, cache):
+    A_prev, W, b = cache
+    m = A_prev.shape[<span class="nm">1</span>]
+
+    dW     = (<span class="nm">1</span>/m) * np.dot(dZ, A_prev.T)                       <span class="cm"># (n[l], n[l-1])</span>
+    db     = (<span class="nm">1</span>/m) * np.sum(dZ, axis=<span class="nm">1</span>, keepdims=<span class="nm">True</span>)          <span class="cm"># (n[l], 1)</span>
+    dA_prev = np.dot(W.T, dZ)                                     <span class="cm"># (n[l-1], m)</span>
+
+    <span class="kw">return</span> dA_prev, dW, db</div>
+  </div>
+
+  <h3>Step 8 — Linear activation backward</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="kw">def</span> <span class="fn">linear_activation_backward</span>(dA, cache, activation):
+    linear_cache, activation_cache = cache
+    <span class="kw">if</span> activation == <span class="st">"relu"</span>:
+        dZ = relu_backward(dA, activation_cache)     <span class="cm"># dZ = dA * (Z>0)</span>
+    <span class="kw">elif</span> activation == <span class="st">"sigmoid"</span>:
+        dZ = sigmoid_backward(dA, activation_cache)  <span class="cm"># dZ = dA * A*(1-A)</span>
+    dA_prev, dW, db = linear_backward(dZ, linear_cache)
+    <span class="kw">return</span> dA_prev, dW, db</div>
+  </div>
+
+  <h3>Step 9 — L-model backward (full backward pass)</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="kw">def</span> <span class="fn">L_model_backward</span>(AL, Y, caches):
+    grads = {}
+    L = len(caches)
+    Y = Y.reshape(AL.shape)
+
+    <span class="cm"># Starting gradient: d(cross-entropy)/d(AL)</span>
+    dAL = -(np.divide(Y, AL) - np.divide(<span class="nm">1</span>-Y, <span class="nm">1</span>-AL))
+
+    <span class="cm"># Output layer (sigmoid)</span>
+    current_cache = caches[L-<span class="nm">1</span>]
+    dA_prev, dW, db = linear_activation_backward(dAL, current_cache, <span class="st">"sigmoid"</span>)
+    grads[<span class="st">"dA"</span>+str(L-<span class="nm">1</span>)] = dA_prev
+    grads[<span class="st">"dW"</span>+str(L)]   = dW
+    grads[<span class="st">"db"</span>+str(L)]   = db
+
+    <span class="cm"># Hidden layers (relu) — loop L-2 down to 0</span>
+    <span class="kw">for</span> l <span class="kw">in</span> reversed(range(L-<span class="nm">1</span>)):
+        current_cache = caches[l]
+        dA_prev, dW, db = linear_activation_backward(
+            grads[<span class="st">"dA"</span>+str(l+<span class="nm">1</span>)], current_cache, <span class="st">"relu"</span>)
+        grads[<span class="st">"dA"</span>+str(l)]   = dA_prev
+        grads[<span class="st">"dW"</span>+str(l+<span class="nm">1</span>)] = dW
+        grads[<span class="st">"db"</span>+str(l+<span class="nm">1</span>)] = db
+
+    <span class="kw">return</span> grads</div>
+  </div>
+
+  <h3>Step 10 — Update parameters</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="kw">def</span> <span class="fn">update_parameters</span>(params, grads, learning_rate):
+    parameters = copy.deepcopy(params)      <span class="cm"># avoid mutating the original</span>
+    L = len(parameters) // <span class="nm">2</span>
+    <span class="kw">for</span> l <span class="kw">in</span> range(L):
+        parameters[<span class="st">"W"</span>+str(l+<span class="nm">1</span>)] -= learning_rate * grads[<span class="st">"dW"</span>+str(l+<span class="nm">1</span>)]
+        parameters[<span class="st">"b"</span>+str(l+<span class="nm">1</span>)] -= learning_rate * grads[<span class="st">"db"</span>+str(l+<span class="nm">1</span>)]
+    <span class="kw">return</span> parameters</div>
+  </div>
+
+  <h3>Full training loop — putting it all together</h3>
+  <div class="code">
+    <div class="code-header"><span class="code-lang">Python</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
+    <div class="code-body"><span class="kw">def</span> <span class="fn">L_layer_model</span>(X, Y, layers_dims, learning_rate=<span class="nm">0.0075</span>, num_iter=<span class="nm">3000</span>):
+    np.random.seed(<span class="nm">1</span>)
+    parameters = initialize_parameters_deep(layers_dims)
+
+    <span class="kw">for</span> i <span class="kw">in</span> range(num_iter):
+        AL, caches   = L_model_forward(X, parameters)
+        cost         = compute_cost(AL, Y)
+        grads        = L_model_backward(AL, Y, caches)
+        parameters   = update_parameters(parameters, grads, learning_rate)
+        <span class="kw">if</span> i % <span class="nm">100</span> == <span class="nm">0</span>:
+            print(<span class="st">f"Cost after iteration {i}: {cost:.6f}"</span>)
+
+    <span class="kw">return</span> parameters
+
+<span class="cm"># Example: 5-layer model for cat classification</span>
+layers_dims = [<span class="nm">12288</span>, <span class="nm">20</span>, <span class="nm">7</span>, <span class="nm">5</span>, <span class="nm">1</span>]  <span class="cm"># 64×64×3 images → binary output</span>
+parameters = L_layer_model(train_X, train_Y, layers_dims)</div>
+  </div>
+</div>
+
+<!-- S9 -->
+<div class="section" id="s9">
+  <div class="section-header"><span class="section-pill">09</span><h2>Most Asked Interview Questions</h2></div>
+  <div class="section-divider"></div>
+
+  <div class="iq-list">
+    <div class="iq-item" onclick="toggleIQ(this)">
+      <div class="iq-header">
+        <span class="iq-badge">Q1</span>
+        <span class="iq-q">What is the difference between parameters and hyperparameters? Give examples of each.</span>
+        <span class="iq-chevron">▼</span>
+      </div>
+      <div class="iq-body">
+        <p>Parameters (W[l], b[l]) are learned automatically by gradient descent during training — they are the actual values the model stores that define its behavior. Hyperparameters are settings you choose before training: learning rate α, number of layers L, number of hidden units n[l], choice of activation function, number of training iterations, mini-batch size. The key distinction: parameters change automatically every iteration; hyperparameters don't change unless you manually tune them.</p>
+      </div>
+    </div>
+    <div class="iq-item" onclick="toggleIQ(this)">
+      <div class="iq-header">
+        <span class="iq-badge">Q2</span>
+        <span class="iq-q">What is the shape of W[l] and b[l] in a general deep network? How do you derive it?</span>
+        <span class="iq-chevron">▼</span>
+      </div>
+      <div class="iq-body">
+        <p>W[l] has shape (n[l], n[l-1]) — rows equal the number of neurons in the current layer, columns equal the number of neurons in the previous layer. This comes from requiring that Z[l] = W[l]·A[l-1] is valid: (n[l], n[l-1]) × (n[l-1], m) = (n[l], m). b[l] has shape (n[l], 1) — a bias for each neuron in the current layer. Both dW[l] and db[l] have the same shapes as W[l] and b[l] respectively.</p>
+      </div>
+    </div>
+    <div class="iq-item" onclick="toggleIQ(this)">
+      <div class="iq-header">
+        <span class="iq-badge">Q3</span>
+        <span class="iq-q">Why do deep networks perform better than shallow networks on complex tasks?</span>
+        <span class="iq-chevron">▼</span>
+      </div>
+      <div class="iq-body">
+        <p>Two reasons. First, hierarchical representation: early layers detect simple features (edges, phonemes), later layers compose them into complex concepts (faces, words). Each layer builds on the previous one. Second, circuit theory: certain functions that require exponentially many neurons in a shallow network (O(2^n)) can be computed with O(log n) neurons in a deep network. Depth provides exponential efficiency in representational power.</p>
+      </div>
+    </div>
+    <div class="iq-item" onclick="toggleIQ(this)">
+      <div class="iq-header">
+        <span class="iq-badge">Q4</span>
+        <span class="iq-q">What is cached during forward propagation and why is it necessary?</span>
+        <span class="iq-chevron">▼</span>
+      </div>
+      <div class="iq-body">
+        <p>Z[l] (the pre-activation values) must be cached at every layer during forward propagation. During backward propagation, computing dZ[l] = dA[l] * g'[l](Z[l]) requires the original Z[l] to evaluate the activation derivative g'. Without the cache, you cannot compute gradients. Additionally, (A_prev, W, b) must be cached for linear_backward to compute dW = (1/m)·dZ·A_prev.T and dA_prev = W.T·dZ.</p>
+      </div>
+    </div>
+    <div class="iq-item" onclick="toggleIQ(this)">
+      <div class="iq-header">
+        <span class="iq-badge">Q5</span>
+        <span class="iq-q">What does L_model_forward implement and what activation functions are used at each layer?</span>
+        <span class="iq-chevron">▼</span>
+      </div>
+      <div class="iq-body">
+        <p>L_model_forward implements [LINEAR → ReLU] × (L-1) then LINEAR → Sigmoid. The first L-1 layers use ReLU activation (all hidden layers), and only the final output layer uses sigmoid (for binary classification output). This is the standard architecture for binary classifiers. ReLU is used for hidden layers because it avoids vanishing gradients and trains faster. Sigmoid is used at the output to produce a probability between 0 and 1.</p>
+      </div>
+    </div>
+    <div class="iq-item" onclick="toggleIQ(this)">
+      <div class="iq-header">
+        <span class="iq-badge">Q6</span>
+        <span class="iq-q">What is the starting point of backpropagation in a deep network with cross-entropy loss?</span>
+        <span class="iq-chevron">▼</span>
+      </div>
+      <div class="iq-body">
+        <p>The gradient of the cross-entropy loss with respect to the final activation: dAL = -(Y/AL) + (1-Y)/(1-AL). This is derived by differentiating J = -(1/m)·[Y·log(AL) + (1-Y)·log(1-AL)] with respect to AL. This single vector kickstarts the entire backward pass — from here you can compute dZ[L], dW[L], db[L], and dA[L-1], and so on back to layer 1.</p>
+      </div>
+    </div>
+    <div class="iq-item" onclick="toggleIQ(this)">
+      <div class="iq-header">
+        <span class="iq-badge">Q7</span>
+        <span class="iq-q">Why do we use copy.deepcopy in update_parameters? What goes wrong without it?</span>
+        <span class="iq-chevron">▼</span>
+      </div>
+      <div class="iq-body">
+        <p>Without deepcopy, `parameters = params` just creates a reference to the same dictionary object. Any modification to `parameters` inside the function would also modify `params` in the calling scope — the original dictionary gets mutated. This can cause subtle bugs where gradients from one iteration affect the next. deepcopy creates a completely independent copy, so the original params dictionary is not changed.</p>
+      </div>
+    </div>
+    <div class="iq-item" onclick="toggleIQ(this)">
+      <div class="iq-header">
+        <span class="iq-badge">Q8</span>
+        <span class="iq-q">How many for-loops are unavoidable when implementing a deep neural network?</span>
+        <span class="iq-chevron">▼</span>
+      </div>
+      <div class="iq-body">
+        <p>One for-loop over layers (l = 1 to L) is unavoidable in both forward and backward propagation, because each layer's output depends on the previous layer. However, the for-loop over training examples IS eliminated by vectorization — stacking examples as columns of X means all m examples are processed simultaneously via matrix operations. So in a well-implemented DNN: 1 for-loop over layers in forward pass, 1 in backward pass, 1 in the parameter update loop. No for-loop over examples.</p>
+      </div>
+    </div>
+    <div class="iq-item" onclick="toggleIQ(this)">
+      <div class="iq-header">
+        <span class="iq-badge">Q9</span>
+        <span class="iq-q">How does len(parameters) // 2 give you the number of layers L?</span>
+        <span class="iq-chevron">▼</span>
+      </div>
+      <div class="iq-body">
+        <p>The parameters dictionary stores W1, b1, W2, b2, ..., WL, bL. That's 2L keys total (one W and one b per layer). So len(parameters) = 2L, and len(parameters) // 2 = L. This is a common pattern in the assignment code to dynamically determine L from the parameters dict without having to pass L explicitly as an argument.</p>
+      </div>
+    </div>
+    <div class="iq-item" onclick="toggleIQ(this)">
+      <div class="iq-header">
+        <span class="iq-badge">Q10</span>
+        <span class="iq-q">What is the relationship between neural networks and the brain? How accurate is the analogy?</span>
+        <span class="iq-chevron">▼</span>
+      </div>
+      <div class="iq-body">
+        <p>The biological neuron analogy is loose at best. The idea is that a biological neuron receives signals from dendrites, sums them, and fires an output signal through its axon — loosely similar to z = w·x + b, a = g(z). However, real neurons are vastly more complex: they have different firing mechanisms, operate asynchronously, use spike timing, have feedback connections, and undergo continuous structural change. The artificial neuron is a dramatic simplification. The analogy gave the field its vocabulary (neural networks, neurons, activation) but should not be taken as a mechanistic model of the brain.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S10 -->
+<div class="section" id="s10">
+  <div class="section-header"><span class="section-pill">10</span><h2>Most Important Things to Remember</h2></div>
+  <div class="section-divider"></div>
+
+  <div class="key-section">
+    <h3>Week 4 — Deep Neural Networks</h3>
+    <div class="key-grid">
+      <div class="key-item"><span class="key-star">★</span><span>L-layer network: L hidden+output layers, NOT counting input. n[l] = units in layer l. a[0] = X, a[L] = ŷ.</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>W[l] shape: (n[l], n[l-1]). b[l] shape: (n[l], 1). Gradient shapes match parameter shapes exactly.</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>Forward pass loop: for l=1 to L: Z[l]=W[l]·A[l-1]+b[l], A[l]=g[l](Z[l]). Cache Z[l] at every layer.</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>Standard architecture: [ReLU]×(L-1) for hidden layers, [Sigmoid] for binary output layer.</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>Backprop start: dAL = -(Y/AL) + (1-Y)/(1-AL). Then run backward from layer L down to layer 1.</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>General backprop: dZ[l] = dA[l] * g'[l](Z[l]), dW[l]=(1/m)·dZ[l]·A[l-1].T, dA[l-1]=W[l].T·dZ[l].</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>Parameters (W, b): learned by gradient descent. Hyperparameters (α, L, n[l], activation): set by you.</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>len(parameters)//2 gives you L. Parameters dict has 2L keys: W1,b1,...,WL,bL.</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>Deep networks learn hierarchically: early layers = simple features, later layers = complex concepts.</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>Circuit theory: functions requiring O(2^n) neurons shallowly need only O(log n) neurons with depth.</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>One unavoidable for-loop: over layers. No for-loop over training examples (replaced by vectorization).</span></div>
+      <div class="key-item"><span class="key-star">★</span><span>Applied DL is empirical: Idea → Code → Experiment. No formula for perfect hyperparameters. Always iterate.</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<script>
+function scrollTo(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+function toggleIQ(el){
+  const body = el.querySelector('.iq-body');
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.iq-body.open').forEach(b=>{b.classList.remove('open')});
+  document.querySelectorAll('.iq-item.expanded').forEach(i=>{i.classList.remove('expanded')});
+  if(!isOpen){body.classList.add('open');el.classList.add('expanded')}
+}
+
+function copyCode(btn){
+  const code = btn.closest('.code').querySelector('.code-body').innerText;
+  navigator.clipboard.writeText(code).then(()=>{
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), 2000);
+  });
+}
+
+// Progress bar
+window.addEventListener('scroll',()=>{
+  const doc = document.documentElement;
+  const scrolled = doc.scrollTop / (doc.scrollHeight - doc.clientHeight) * 100;
+  document.getElementById('progress').style.width = scrolled + '%';
+});
+
+// Active nav link
+const sections = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('.nav-link');
+const obs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id = e.target.id;
+      const idx = Array.from(sections).findIndex(s=>s.id===id);
+      navLinks.forEach(l=>l.classList.remove('active'));
+      if(navLinks[idx]) navLinks[idx+1].classList.add('active'); // +1 because first nav-link is brand
+    }
+  });
+},{threshold:0.3, rootMargin:'-50px 0px -60% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

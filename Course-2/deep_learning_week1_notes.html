@@ -1,0 +1,557 @@
+
+<style>
+  :root { --accent: #7F77DD; --accent-light: #EEEDFE; --accent-mid: #534AB7; --teal: #1D9E75; --teal-light: #E1F5EE; --coral: #D85A30; --coral-light: #FAECE7; --amber: #BA7517; --amber-light: #FAEEDA; --green: #3B6D11; --green-light: #EAF3DE; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, sans-serif); color: var(--color-text-primary); }
+  .notes-wrap { max-width: 680px; padding: 0 0 40px; }
+
+  /* Nav tabs */
+  .tab-nav { display: flex; gap: 4px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 24px; overflow-x: auto; padding-bottom: 0; flex-wrap: wrap; }
+  .tab-btn { background: none; border: none; padding: 8px 14px; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -0.5px; white-space: nowrap; transition: color .2s, border-color .2s; border-radius: 0; }
+  .tab-btn.active { color: var(--accent-mid); border-bottom-color: var(--accent-mid); font-weight: 500; }
+  .tab-btn:hover { color: var(--color-text-primary); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Section labels */
+  .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .08em; color: var(--color-text-tertiary); text-transform: uppercase; margin-bottom: 6px; }
+  h1.hero { font-size: 22px; font-weight: 500; line-height: 1.3; margin-bottom: 4px; }
+  .hero-sub { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 24px; }
+  h2.sec { font-size: 18px; font-weight: 500; margin: 28px 0 12px; }
+  h3.sub { font-size: 15px; font-weight: 500; margin: 20px 0 8px; }
+  p { font-size: 14px; line-height: 1.75; color: var(--color-text-secondary); margin-bottom: 10px; }
+  p strong { font-weight: 500; color: var(--color-text-primary); }
+
+  /* Callout boxes */
+  .callout { border-radius: 10px; padding: 14px 16px; margin: 14px 0; font-size: 13px; line-height: 1.7; }
+  .callout.purple { background: var(--accent-light, #EEEDFE); border-left: 3px solid var(--accent); color: var(--accent-mid); }
+  .callout.teal { background: var(--teal-light, #E1F5EE); border-left: 3px solid var(--teal); color: #0F6E56; }
+  .callout.coral { background: var(--coral-light, #FAECE7); border-left: 3px solid var(--coral); color: #712B13; }
+  .callout.amber { background: var(--amber-light, #FAEEDA); border-left: 3px solid var(--amber); color: #633806; }
+  .callout.green { background: var(--green-light, #EAF3DE); border-left: 3px solid var(--green); color: #173404; }
+  .callout-title { font-weight: 500; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; opacity: .75; }
+
+  /* Formula box */
+  .formula { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 8px; padding: 12px 16px; font-family: var(--font-mono, monospace); font-size: 13px; color: var(--color-text-primary); margin: 10px 0; overflow-x: auto; white-space: pre; }
+
+  /* Two-col grid */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .col-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 14px 16px; }
+  .col-card .col-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--color-text-tertiary); margin-bottom: 6px; }
+
+  /* Stat cards */
+  .stat-row { display: flex; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+  .stat-card { background: var(--color-background-secondary); border-radius: 8px; padding: 12px 16px; flex: 1; min-width: 120px; }
+  .stat-label { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 4px; }
+  .stat-val { font-size: 20px; font-weight: 500; }
+
+  /* Code snippet */
+  .code-block { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 8px; padding: 14px 16px; font-family: var(--font-mono, monospace); font-size: 12px; line-height: 1.8; color: var(--color-text-primary); overflow-x: auto; margin: 10px 0; }
+  .code-block .cm { color: var(--color-text-tertiary); }
+  .code-block .ck { color: #534AB7; }
+  .code-block .cs { color: #1D9E75; }
+  .code-block .cn { color: #BA7517; }
+
+  /* Interview Q */
+  .iq-list { list-style: none; margin: 10px 0; }
+  .iq-list li { padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; color: var(--color-text-secondary); display: flex; gap: 10px; align-items: flex-start; cursor: pointer; transition: color .15s; }
+  .iq-list li:hover { color: var(--color-text-primary); }
+  .iq-num { min-width: 22px; height: 22px; border-radius: 50%; background: var(--accent-light, #EEEDFE); color: var(--accent-mid); font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+  /* Key to remember */
+  .key-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 14px 16px; margin: 8px 0; display: flex; gap: 12px; align-items: flex-start; }
+  .key-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .key-text { font-size: 13px; line-height: 1.65; color: var(--color-text-secondary); }
+  .key-text strong { color: var(--color-text-primary); font-weight: 500; }
+
+  /* Bias-variance table */
+  .bv-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  .bv-table th { background: var(--color-background-secondary); padding: 8px 12px; text-align: left; font-weight: 500; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 12px; }
+  .bv-table td { padding: 8px 12px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); vertical-align: top; }
+
+  /* Interactive bias-variance slider */
+  .bv-demo { background: var(--color-background-secondary); border-radius: 10px; padding: 16px; margin: 14px 0; }
+  .bv-bar-wrap { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; }
+  .bv-bar-outer { flex: 1; height: 8px; background: var(--color-background-primary); border-radius: 4px; overflow: hidden; border: 0.5px solid var(--color-border-tertiary); }
+  .bv-bar-inner { height: 100%; border-radius: 4px; transition: width .3s; }
+
+  /* Dropdown collapsible */
+  .collapse-btn { background: none; border: none; font-size: 14px; font-weight: 500; color: var(--color-text-primary); cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 10px 0; width: 100%; text-align: left; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .collapse-btn .arr { transition: transform .2s; font-style: normal; font-size: 12px; }
+  .collapse-btn.open .arr { transform: rotate(90deg); }
+  .collapse-content { display: none; padding: 10px 0; }
+  .collapse-content.open { display: block; }
+
+  /* Divider */
+  .divider { border: none; border-top: 0.5px solid var(--color-border-tertiary); margin: 20px 0; }
+
+  /* Tag pill */
+  .tag { display: inline-block; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 20px; padding: 2px 10px; font-size: 11px; color: var(--color-text-secondary); margin: 2px; }
+
+  /* Shortcut table */
+  .short-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+  .short-table td { padding: 7px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+  .short-table td:first-child { font-family: var(--font-mono, monospace); font-size: 12px; color: var(--color-text-primary); white-space: nowrap; }
+
+  /* Analogy block */
+  .analogy { border-radius: 10px; background: var(--color-background-secondary); border-left: 3px solid var(--accent); padding: 12px 16px; margin: 12px 0; font-size: 13px; line-height: 1.75; color: var(--color-text-secondary); }
+  .analogy-title { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--accent-mid); margin-bottom: 4px; }
+
+  .note-badge { display: inline-block; background: #FAEEDA; color: #633806; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 20px; margin-bottom: 6px; }
+</style>
+
+<div class="notes-wrap">
+  <div class="eyebrow">Deep learning specialization — Course 2</div>
+  <h1 class="hero">Practical aspects of deep learning</h1>
+  <p class="hero-sub">Week 1 · Comprehensive interview prep notes · Andrew Ng</p>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px;">
+    <span class="tag">Train/dev/test sets</span><span class="tag">Bias &amp; variance</span><span class="tag">Regularization</span><span class="tag">Dropout</span><span class="tag">Vanishing gradients</span><span class="tag">Gradient checking</span><span class="tag">Initialization</span>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('setup')">ML setup</button>
+    <button class="tab-btn" onclick="switchTab('bias')">Bias &amp; variance</button>
+    <button class="tab-btn" onclick="switchTab('reg')">Regularization</button>
+    <button class="tab-btn" onclick="switchTab('optim')">Optimization</button>
+    <button class="tab-btn" onclick="switchTab('impl')">Implementation</button>
+    <button class="tab-btn" onclick="switchTab('iq')">Interview Qs</button>
+    <button class="tab-btn" onclick="switchTab('keys')">Key takeaways</button>
+  </div>
+
+  <!-- TAB 1: ML SETUP -->
+  <div id="tab-setup" class="tab-pane active">
+    <h2 class="sec">Setting up your ML application</h2>
+
+    <h3 class="sub">1. The iterative loop of applied ML</h3>
+    <p>Applied ML is <strong>not linear</strong>. You form a hypothesis, code it up, run an experiment, and use the results to update the hypothesis. The key is <strong>compressing this cycle</strong> as much as possible.</p>
+    <div class="callout purple">
+      <div class="callout-title">Core loop</div>
+      Idea → Code → Experiment → back to Idea. The practitioner who iterates fastest wins.
+    </div>
+    <p>Decisions you'll tune: number of layers, hidden units, learning rate, activation functions, regularization strength.</p>
+
+    <h3 class="sub">2. Train / dev / test sets</h3>
+    <div class="analogy">
+      <div class="analogy-title">Analogy</div>
+      Think of it like studying for an exam. Your <strong>training set</strong> is your textbook (you learn from it). Your <strong>dev set</strong> is the practice paper you use to decide which study strategy to keep. Your <strong>test set</strong> is the real exam — untouched until the very end, to give an unbiased measure of performance.
+    </div>
+    <div class="two-col">
+      <div class="col-card">
+        <div class="col-label">Classic era (small data)</div>
+        <p>70 / 30 split (train / test) or 60 / 20 / 20 (train / dev / test). Dataset size: thousands.</p>
+      </div>
+      <div class="col-card">
+        <div class="col-label">Modern era (big data)</div>
+        <p>98 / 1 / 1 or 99.5 / 0.25 / 0.25 is fine. With 1M examples, 10k for dev and 10k for test is plenty.</p>
+      </div>
+    </div>
+    <div class="callout coral">
+      <div class="callout-title">Critical rule</div>
+      Dev and test sets must come from the <strong>same distribution</strong>. If you train on webpage cat images but your app uses phone camera images, your dev/test sets should be phone images — not webpage images.
+    </div>
+    <p>Not having a test set might be okay if you only need an unbiased estimate of training performance. Some teams work with just a dev set, calling it a "test set."</p>
+
+    <h3 class="sub">Why mismatched distributions hurt</h3>
+    <p>The dev set is your compass — it tells you which direction to iterate in. If it's pointing the wrong way (wrong distribution), all your tuning effort is wasted. You'll optimize for a world that doesn't match your real users.</p>
+  </div>
+
+  <!-- TAB 2: BIAS & VARIANCE -->
+  <div id="tab-bias" class="tab-pane">
+    <h2 class="sec">Bias and variance</h2>
+
+    <div class="analogy">
+      <div class="analogy-title">Analogy — the archer</div>
+      <strong>High bias</strong> = your arrows consistently land in the wrong quadrant (systematic error, missed the target entirely). <strong>High variance</strong> = your arrows are scattered all over the board — sometimes close, sometimes far, no consistency. <strong>Just right</strong> = tight cluster around the bullseye.
+    </div>
+
+    <h3 class="sub">How to diagnose using train/dev errors</h3>
+    <p>Assuming human-level (Bayes) error ≈ 0%:</p>
+
+    <table class="bv-table">
+      <tr>
+        <th>Scenario</th><th>Train error</th><th>Dev error</th><th>Diagnosis</th><th>Fix</th>
+      </tr>
+      <tr>
+        <td>1</td><td>1%</td><td>11%</td>
+        <td style="color:#D85A30;font-weight:500;">High variance</td>
+        <td>More data, regularization, simpler model</td>
+      </tr>
+      <tr>
+        <td>2</td><td>15%</td><td>16%</td>
+        <td style="color:#BA7517;font-weight:500;">High bias</td>
+        <td>Bigger network, train longer, better architecture</td>
+      </tr>
+      <tr>
+        <td>3</td><td>15%</td><td>30%</td>
+        <td style="color:#993556;font-weight:500;">High bias + high variance</td>
+        <td>Both: bigger model AND regularize</td>
+      </tr>
+      <tr>
+        <td>4</td><td>0.5%</td><td>1%</td>
+        <td style="color:#3B6D11;font-weight:500;">Low bias + low variance</td>
+        <td>You're done. Ship it.</td>
+      </tr>
+    </table>
+
+    <div class="bv-demo">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">Interactive: drag to explore bias-variance tradeoff</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px;">Model complexity →</div>
+      <input type="range" min="0" max="100" value="50" style="width:100%;margin-bottom:16px;" oninput="updateBV(this.value)">
+      <div class="bv-bar-wrap">
+        <span style="font-size:12px;min-width:80px;color:var(--color-text-secondary);">Bias</span>
+        <div class="bv-bar-outer"><div class="bv-bar-inner" id="bias-bar" style="width:50%;background:#D85A30;"></div></div>
+        <span id="bias-val" style="font-size:12px;min-width:32px;text-align:right;color:#D85A30;font-weight:500;">50%</span>
+      </div>
+      <div class="bv-bar-wrap">
+        <span style="font-size:12px;min-width:80px;color:var(--color-text-secondary);">Variance</span>
+        <div class="bv-bar-outer"><div class="bv-bar-inner" id="var-bar" style="width:50%;background:#534AB7;"></div></div>
+        <span id="var-val" style="font-size:12px;min-width:32px;text-align:right;color:#534AB7;font-weight:500;">50%</span>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--color-text-tertiary);" id="bv-label">Complexity: balanced. Both bias and variance are moderate.</div>
+    </div>
+
+    <h3 class="sub">The Bayes (optimal) error concept</h3>
+    <p>Bias and variance are always relative to Bayes error — the theoretically best possible error rate. If images are so blurry that even a human achieves 15% error, then a 15% train error is actually <strong>low bias</strong> in that context.</p>
+    <div class="callout teal">
+      <div class="callout-title">Rule of thumb</div>
+      Train error ≈ proxy for bias. Gap between train and dev error ≈ proxy for variance.
+    </div>
+
+    <h3 class="sub">Basic recipe for ML</h3>
+    <div class="callout purple">
+      <div class="callout-title">Decision flowchart (memorize this)</div>
+      <strong>Step 1:</strong> Does your model have high bias (bad train error)? → Bigger network, more layers, better architecture, train longer.<br>
+      <strong>Step 2:</strong> Does your model have high variance (big train-dev gap)? → More data, regularization.<br>
+      <strong>Key insight:</strong> In the deep learning era, these two levers are largely <em>orthogonal</em> — a bigger network rarely hurts variance if you regularize, and more data rarely hurts bias.
+    </div>
+  </div>
+
+  <!-- TAB 3: REGULARIZATION -->
+  <div id="tab-reg" class="tab-pane">
+    <h2 class="sec">Regularization</h2>
+    <p>Regularization is the primary weapon against <strong>high variance (overfitting)</strong>. It discourages the model from learning a decision boundary that's too wiggly and data-specific.</p>
+
+    <h3 class="sub">L2 regularization (weight decay)</h3>
+    <div class="analogy">
+      <div class="analogy-title">Analogy — the overfit chef</div>
+      Imagine a chef who memorizes every customer's exact order down to the last grain of salt. He fails with new customers. Regularization is like telling him: "Keep your recipe simple. Don't go too extreme on any single ingredient." It penalizes complexity, nudging parameters toward smaller values.
+    </div>
+    <p>For logistic regression:</p>
+    <div class="formula">J(w,b) = (1/m) Σ L(ŷ⁽ⁱ⁾, y⁽ⁱ⁾) + (λ/2m)||w||²₂
+
+where ||w||²₂ = Σⱼ wⱼ² = wᵀw  (L2 norm squared)</div>
+    <p>For a neural network (Frobenius norm across all weight matrices):</p>
+    <div class="formula">J = (1/m) Σ L + (λ/2m) Σₗ ||W[l]||²_F
+
+||W[l]||²_F = Σᵢ Σⱼ (W[l]ᵢⱼ)²   ← sum of squares of all elements</div>
+    <div class="callout amber">
+      <div class="callout-title">Weight decay intuition</div>
+      The update rule becomes: W[l] := W[l] - α dW[l] = W[l](1 - αλ/m) - α(backprop term)<br>The factor (1 - αλ/m) multiplies the weights down every step — hence "weight decay."
+    </div>
+
+    <h3 class="sub">Why does regularization reduce overfitting?</h3>
+    <p><strong>Mechanism 1: Weight shrinkage.</strong> Large λ pushes weights toward zero. Many neurons become near-zero, effectively reducing network capacity.</p>
+    <p><strong>Mechanism 2: Linear zone of tanh.</strong> With small weights, z = Wa + b stays small, pushing activations into the linear regime of tanh. A network of linear layers can only represent linear functions — it can't overfit.</p>
+
+    <hr class="divider">
+
+    <h3 class="sub">Dropout regularization</h3>
+    <div class="analogy">
+      <div class="analogy-title">Analogy — the absentee team</div>
+      Imagine training a team where every practice session, random players are absent. No player can afford to become the "one guy the team relies on" because he might not be there. Everyone has to be competent. The result: a robust team with spread-out skills. That's exactly what dropout does to neuron weights.
+    </div>
+    <p>At each training iteration, each neuron is kept with probability <code>keep_prob</code> and dropped with probability <code>1 - keep_prob</code>.</p>
+
+    <h3 class="sub">Inverted dropout (the standard implementation)</h3>
+    <div class="code-block"><span class="cm"># Layer 3 example, keep_prob = 0.8</span>
+d3 = np.random.rand(a3.shape[0], a3.shape[1]) <span class="cm"># random [0,1) mask</span>
+d3 = (d3 &lt; keep_prob)                          <span class="cm"># boolean: 1 if kept, 0 if dropped</span>
+a3 = np.multiply(a3, d3)                       <span class="cm"># zero out dropped neurons</span>
+a3 /= keep_prob                                <span class="cm"># ← inverted: scale up survivors</span></div>
+    <div class="callout teal">
+      <div class="callout-title">Why divide by keep_prob?</div>
+      We want E[a3_test] ≈ E[a3_train]. If 20% of neurons are dropped, the surviving ones are scaled up by 1/0.8 = 1.25 to compensate. This means at test time you use the full network — no scaling needed. This is "inverted" dropout.
+    </div>
+
+    <h3 class="sub">At test time</h3>
+    <p><strong>Do not use dropout at test time.</strong> The inverted scaling during training ensures test-time predictions are already calibrated. Using dropout at test time would add noise to predictions.</p>
+
+    <h3 class="sub">Practical settings for keep_prob</h3>
+    <table class="bv-table">
+      <tr><th>Layer type</th><th>Typical keep_prob</th><th>Rationale</th></tr>
+      <tr><td>Input layer</td><td>0.9</td><td>Rarely drop input features heavily</td></tr>
+      <tr><td>Large hidden layers</td><td>0.5</td><td>Most likely to overfit, be aggressive</td></tr>
+      <tr><td>Small hidden layers</td><td>0.7–0.9</td><td>Less risk, lighter touch</td></tr>
+      <tr><td>Output layer</td><td>1.0 (no dropout)</td><td>Never drop the output</td></tr>
+    </table>
+
+    <hr class="divider">
+    <h3 class="sub">Other regularization methods</h3>
+
+    <button class="collapse-btn" onclick="toggleCollapse('da')"><span class="arr">›</span> Data augmentation</button>
+    <div class="collapse-content" id="da">
+      <p>Artificially expand your dataset with transformations: horizontal flips, random crops, color jitter, rotations. For digits: add slight distortions. These "fake" examples add variance-fighting diversity at near-zero cost compared to collecting real data.</p>
+      <div class="callout green"><div class="callout-title">Key rule</div>Use transformations that are plausible for your domain. Don't flip images of numbers vertically — a 6 becomes a 9.</div>
+    </div>
+
+    <button class="collapse-btn" onclick="toggleCollapse('es')"><span class="arr">›</span> Early stopping</button>
+    <div class="collapse-content" id="es">
+      <p>Stop training when dev error starts increasing. The model at the lowest dev-error point is kept. <strong>Downside:</strong> it couples bias and variance fixes into one decision, making the optimization orthogonality worse. Andrew Ng prefers L2 regularization over early stopping for this reason.</p>
+      <div class="formula">Best model ← checkpoint at min(dev_error)</div>
+    </div>
+  </div>
+
+  <!-- TAB 4: OPTIMIZATION -->
+  <div id="tab-optim" class="tab-pane">
+    <h2 class="sec">Setting up your optimization problem</h2>
+
+    <h3 class="sub">Normalizing inputs</h3>
+    <div class="analogy">
+      <div class="analogy-title">Analogy — the elongated bowl</div>
+      Unnormalized features create a loss landscape that looks like a long, narrow valley. Gradient descent bounces back and forth across the walls instead of flowing cleanly downhill — requiring a tiny learning rate and thousands of steps. Normalizing inputs reshapes the bowl into a circle, and gradient descent flows straight to the center.
+    </div>
+    <p>Two steps:</p>
+    <div class="formula">Step 1 — subtract mean:   μ = (1/m) Σ x⁽ⁱ⁾,  then x := x - μ
+Step 2 — normalize variance:  σ² = (1/m) Σ (x⁽ⁱ⁾)²,  then x /= σ²
+
+CRITICAL: use the same μ and σ² computed on train set to normalize your test set.</div>
+
+    <hr class="divider">
+    <h3 class="sub">Vanishing and exploding gradients</h3>
+    <div class="analogy">
+      <div class="analogy-title">Analogy — the telephone game</div>
+      Pass a message through 150 people. If each person makes the message slightly quieter (multiply by 0.9), by person 150 the message is inaudible (0.9^150 ≈ 0.000002). If each person makes it slightly louder (1.1^150 ≈ 1.7M), it becomes a deafening roar. That's vanishing vs exploding gradients in a 150-layer network.
+    </div>
+    <p>In a deep network with weights slightly greater than the identity, activations (and gradients) <strong>explode</strong> exponentially with depth. With weights slightly less than identity, they <strong>vanish</strong>.</p>
+    <div class="callout coral">
+      <div class="callout-title">Partial solution: careful weight initialization</div>
+      Set the variance of each layer's weights to 1/n[l-1] (or 2/n[l-1] for ReLU). This keeps the output of each layer at roughly unit variance, preventing runaway amplification or decay.
+    </div>
+    <div class="formula">ReLU activation:   W[l] = np.random.randn(n[l], n[l-1]) * np.sqrt(2 / n[l-1])
+tanh activation:   W[l] = np.random.randn(n[l], n[l-1]) * np.sqrt(1 / n[l-1])   ← Xavier
+Alternative (Bengio): np.sqrt(2 / (n[l-1] + n[l]))</div>
+
+    <hr class="divider">
+    <h3 class="sub">Gradient checking</h3>
+    <p>Backpropagation is easy to implement incorrectly. Gradient checking is your unit test for backprop.</p>
+    <div class="analogy">
+      <div class="analogy-title">Analogy — the speedometer vs. GPS</div>
+      Your car's speedometer is your analytical gradient — it's fast but could be broken. GPS-calculated speed (distance over time) is the numerical gradient — slow but reliable. Gradient checking compares them to verify your speedometer is calibrated.
+    </div>
+    <p><strong>Two-sided numerical approximation</strong> (much more accurate than one-sided):</p>
+    <div class="formula">f'(θ) ≈ [f(θ + ε) - f(θ - ε)] / (2ε)
+
+Error ≈ O(ε²) vs O(ε) for one-sided.  Use ε = 1e-7.</div>
+    <p>Concatenate all W[1], b[1], ..., W[L], b[L] into one giant vector θ. For each component θᵢ, compute the numerical gradient and compare to dθᵢ from backprop.</p>
+    <div class="formula">diff = ||dθ_approx - dθ||₂ / (||dθ_approx||₂ + ||dθ||₂)
+
+diff &lt; 1e-7 → Great!   diff ≈ 1e-5 → Investigate.   diff &gt; 1e-3 → You have a bug.</div>
+    <div class="callout amber">
+      <div class="callout-title">Implementation gotchas</div>
+      1. Only use grad check to <em>debug</em>, not during training — it's far too slow.<br>
+      2. If your network uses dropout, turn it off for grad check (use keep_prob = 1.0).<br>
+      3. If you use regularization, make sure your numerical gradient includes the regularization term too.<br>
+      4. Run at random init, and optionally again after some training.
+    </div>
+  </div>
+
+  <!-- TAB 5: IMPLEMENTATION -->
+  <div id="tab-impl" class="tab-pane">
+    <h2 class="sec">Real-world implementation guide</h2>
+    <p>This section covers how to actually build the components from this week in NumPy and Keras/TF.</p>
+
+    <h3 class="sub">Full neural net with L2 regularization (NumPy)</h3>
+    <div class="code-block"><span class="ck">def</span> compute_cost_with_regularization(A3, Y, parameters, lambd):
+    m = Y.shape[1]
+    W1, W2, W3 = parameters[<span class="cs">"W1"</span>], parameters[<span class="cs">"W2"</span>], parameters[<span class="cs">"W3"</span>]
+    cross_entropy_cost = compute_cost(A3, Y)
+    <span class="cm"># Frobenius norm sum across all layers</span>
+    L2_reg = (lambd / (2 * m)) * (
+        np.sum(np.square(W1)) +
+        np.sum(np.square(W2)) +
+        np.sum(np.square(W3))
+    )
+    <span class="ck">return</span> cross_entropy_cost + L2_reg
+
+<span class="ck">def</span> backward_propagation_with_regularization(X, Y, cache, lambd):
+    <span class="cm"># ... standard backprop + add regularization gradient</span>
+    dW1 += (lambd / m) * W1   <span class="cm"># same for dW2, dW3</span>
+    dW2 += (lambd / m) * W2
+    dW3 += (lambd / m) * W3</div>
+
+    <h3 class="sub">Dropout forward and backward (NumPy)</h3>
+    <div class="code-block"><span class="cm"># Forward pass — store the mask in cache for backprop</span>
+D1 = np.random.rand(A1.shape[0], A1.shape[1])
+D1 = (D1 &lt; keep_prob)
+A1 = np.multiply(A1, D1)
+A1 /= keep_prob                    <span class="cm"># inverted dropout</span>
+
+<span class="cm"># Backward pass — apply the same mask</span>
+dA1 = np.multiply(dA1, D1)
+dA1 /= keep_prob</div>
+
+    <h3 class="sub">Gradient checking (NumPy)</h3>
+    <div class="code-block"><span class="ck">def</span> gradient_check(parameters, gradients, X, Y, epsilon=1e-7):
+    params_values, _ = dictionary_to_vector(parameters)
+    grad = gradients_to_vector(gradients)
+    num_params = params_values.shape[0]
+    J_plus  = np.zeros((num_params, 1))
+    J_minus = np.zeros((num_params, 1))
+
+    <span class="ck">for</span> i <span class="ck">in</span> range(num_params):
+        theta_plus  = np.copy(params_values); theta_plus[i]  += epsilon
+        theta_minus = np.copy(params_values); theta_minus[i] -= epsilon
+        J_plus[i],  _ = forward_propagation(X, Y, vector_to_dictionary(theta_plus))
+        J_minus[i], _ = forward_propagation(X, Y, vector_to_dictionary(theta_minus))
+
+    gradapprox = (J_plus - J_minus) / (2 * epsilon)
+    diff = np.linalg.norm(grad - gradapprox) / (np.linalg.norm(grad) + np.linalg.norm(gradapprox))
+    <span class="ck">return</span> diff</div>
+
+    <h3 class="sub">In Keras — shortcuts</h3>
+    <div class="code-block"><span class="cm"># L2 regularization</span>
+<span class="ck">from</span> tensorflow.keras <span class="ck">import</span> regularizers
+model.add(Dense(64, activation=<span class="cs">'relu'</span>,
+               kernel_regularizer=regularizers.l2(<span class="cn">0.01</span>)))
+
+<span class="cm"># Dropout layer</span>
+<span class="ck">from</span> tensorflow.keras.layers <span class="ck">import</span> Dropout
+model.add(Dropout(<span class="cn">0.5</span>))            <span class="cm"># keep_prob = 0.5</span>
+
+<span class="cm"># Input normalization</span>
+<span class="ck">from</span> sklearn.preprocessing <span class="ck">import</span> StandardScaler
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test  = scaler.transform(X_test)    <span class="cm"># ← same scaler, no re-fit</span>
+
+<span class="cm"># He initialization for ReLU</span>
+<span class="ck">from</span> tensorflow.keras.initializers <span class="ck">import</span> HeNormal
+model.add(Dense(64, kernel_initializer=HeNormal()))  <span class="cm"># = sqrt(2/n)</span>
+<span class="cm"># Xavier (Glorot) for tanh</span>
+model.add(Dense(64, kernel_initializer=<span class="cs">'glorot_uniform'</span>))</div>
+
+    <h3 class="sub">Speed shortcuts for building nets efficiently</h3>
+    <table class="short-table">
+      <tr><td>model.summary()</td><td>Always run this first — verify layer shapes before training</td></tr>
+      <tr><td>scaler.fit(X_train) only</td><td>Never fit_transform your test set — data leakage</td></tr>
+      <tr><td>model.fit(..., validation_split=0.2)</td><td>Quick way to get a dev set without manual splitting</td></tr>
+      <tr><td>EarlyStopping(patience=10)</td><td>Built-in Keras callback — monitor val_loss automatically</td></tr>
+      <tr><td>kernel_regularizer=l2(λ)</td><td>Add to every Dense or Conv2D layer that might overfit</td></tr>
+      <tr><td>Dropout(rate)</td><td>Place after the activation, before the next Dense</td></tr>
+      <tr><td>tf.keras.callbacks.ModelCheckpoint</td><td>Save best model automatically during training</td></tr>
+    </table>
+  </div>
+
+  <!-- TAB 6: INTERVIEW Qs -->
+  <div id="tab-iq" class="tab-pane">
+    <h2 class="sec">Most asked interview questions</h2>
+    <p>Click any question to ask for a deep-dive explanation.</p>
+
+    <div class="eyebrow" style="margin-top:16px;">Train/dev/test splits</div>
+    <ul class="iq-list">
+      <li onclick="sendPrompt('Interview question: What is the difference between dev set and test set, and why must they come from the same distribution?')"><span class="iq-num">1</span>What is the difference between a dev set and test set? Why must they come from the same distribution?</li>
+      <li onclick="sendPrompt('Interview question: How do you decide the size of your dev and test sets for a large dataset of 10 million examples?')"><span class="iq-num">2</span>How do you decide dev/test set sizes when you have 10 million training examples?</li>
+      <li onclick="sendPrompt('Interview question: Is it okay to not have a test set at all? When is that acceptable?')"><span class="iq-num">3</span>Is it acceptable to train without a separate test set?</li>
+    </ul>
+
+    <div class="eyebrow" style="margin-top:16px;">Bias and variance</div>
+    <ul class="iq-list">
+      <li onclick="sendPrompt('Interview question: Explain the bias-variance tradeoff in the context of deep learning. Has the tradeoff changed compared to classical ML?')"><span class="iq-num">4</span>Explain the bias-variance tradeoff in deep learning. Has it changed compared to classical ML?</li>
+      <li onclick="sendPrompt('Interview question: Your model has 3% train error and 18% dev error. What is your diagnosis and what would you do next?')"><span class="iq-num">5</span>Your model has 3% train error and 18% dev error. What's wrong, and how do you fix it?</li>
+      <li onclick="sendPrompt('Interview question: What is Bayes error and why is it relevant to diagnosing bias and variance?')"><span class="iq-num">6</span>What is Bayes error and why does it matter for bias-variance diagnosis?</li>
+    </ul>
+
+    <div class="eyebrow" style="margin-top:16px;">Regularization</div>
+    <ul class="iq-list">
+      <li onclick="sendPrompt('Interview question: Explain how L2 regularization prevents overfitting, from both a mathematical and intuitive standpoint.')"><span class="iq-num">7</span>Explain how L2 regularization prevents overfitting, mathematically and intuitively.</li>
+      <li onclick="sendPrompt('Interview question: What is dropout regularization? Why does inverted dropout divide by keep_prob?')"><span class="iq-num">8</span>What is dropout? Why do we divide by keep_prob in inverted dropout?</li>
+      <li onclick="sendPrompt('Interview question: Why do we not use dropout at test time?')"><span class="iq-num">9</span>Why do we not apply dropout at test/inference time?</li>
+      <li onclick="sendPrompt('Interview question: Compare L1 vs L2 regularization. When would you use each?')"><span class="iq-num">10</span>Compare L1 vs L2 regularization. When would you use each?</li>
+      <li onclick="sendPrompt('Interview question: What is data augmentation and when is it most useful as a regularization strategy?')"><span class="iq-num">11</span>What is data augmentation and when is it most effective?</li>
+    </ul>
+
+    <div class="eyebrow" style="margin-top:16px;">Optimization setup</div>
+    <ul class="iq-list">
+      <li onclick="sendPrompt('Interview question: Why should you normalize your input features? What happens if you skip this step?')"><span class="iq-num">12</span>Why should you normalize input features? What goes wrong if you skip this?</li>
+      <li onclick="sendPrompt('Interview question: What are vanishing and exploding gradients? How does weight initialization help?')"><span class="iq-num">13</span>What are vanishing/exploding gradients and how does initialization address them?</li>
+      <li onclick="sendPrompt('Interview question: Explain gradient checking. Why do we use the two-sided formula?')"><span class="iq-num">14</span>Explain gradient checking. Why use the two-sided numerical approximation?</li>
+      <li onclick="sendPrompt('Interview question: What is He initialization and when should you use it over Xavier initialization?')"><span class="iq-num">15</span>What is He initialization vs. Xavier initialization? When do you choose each?</li>
+    </ul>
+  </div>
+
+  <!-- TAB 7: KEY TAKEAWAYS -->
+  <div id="tab-keys" class="tab-pane">
+    <h2 class="sec">The most important things to remember</h2>
+
+    <div class="key-card">
+      <div class="key-icon" style="background:#EEEDFE;color:#534AB7;font-size:18px;">1</div>
+      <div class="key-text"><strong>Dev/test sets must share the same distribution — always.</strong> Mismatched distributions make your dev set compass point the wrong direction. All tuning effort goes to waste.</div>
+    </div>
+    <div class="key-card">
+      <div class="key-icon" style="background:#E1F5EE;color:#0F6E56;font-size:18px;">2</div>
+      <div class="key-text"><strong>Diagnose before you prescribe.</strong> Train error = bias indicator. Train-to-dev gap = variance indicator. Never throw regularization at a high-bias model — it makes things worse.</div>
+    </div>
+    <div class="key-card">
+      <div class="key-icon" style="background:#FAECE7;color:#712B13;font-size:18px;">3</div>
+      <div class="key-text"><strong>L2 regularization = weight decay.</strong> The update rule becomes W := W(1 - αλ/m) - α(backprop). The decay factor shrinks weights each step, penalizing large, complex weight configurations.</div>
+    </div>
+    <div class="key-card">
+      <div class="key-icon" style="background:#FAEEDA;color:#633806;font-size:18px;">4</div>
+      <div class="key-text"><strong>Inverted dropout scales by 1/keep_prob at training time so test time needs no modification.</strong> If you forget the division, your test-time expectations will be wrong by a factor of keep_prob.</div>
+    </div>
+    <div class="key-card">
+      <div class="key-icon" style="background:#EAF3DE;color:#173404;font-size:18px;">5</div>
+      <div class="key-text"><strong>Use He init for ReLU (sqrt(2/n)), Xavier for tanh (sqrt(1/n)).</strong> Wrong initialization → vanishing or exploding activations from layer 1, before training even begins.</div>
+    </div>
+    <div class="key-card">
+      <div class="key-icon" style="background:#EEEDFE;color:#534AB7;font-size:18px;">6</div>
+      <div class="key-text"><strong>Gradient checking: use ε = 1e-7, two-sided formula.</strong> If relative diff &gt; 1e-3, you have a bug. Never use grad check during training — it's O(parameters) forward passes.</div>
+    </div>
+    <div class="key-card">
+      <div class="key-icon" style="background:#E1F5EE;color:#0F6E56;font-size:18px;">7</div>
+      <div class="key-text"><strong>Always normalize with train-set statistics only.</strong> Compute μ and σ² on training data. Apply those same values to dev and test sets. Computing fresh stats on the test set is data leakage.</div>
+    </div>
+    <div class="key-card">
+      <div class="key-icon" style="background:#FAECE7;color:#712B13;font-size:18px;">8</div>
+      <div class="key-text"><strong>In deep learning, bias and variance are largely orthogonal.</strong> A bigger network reduces bias without necessarily increasing variance (if regularized). More data reduces variance without hurting bias. This is different from classical ML.</div>
+    </div>
+
+    <div class="callout purple" style="margin-top:20px;">
+      <div class="callout-title">The one formula to remember above all</div>
+      <strong>Relative gradient difference:</strong><br>
+      diff = ||dθ_approx - dθ|| / (||dθ_approx|| + ||dθ||)<br>
+      &lt; 1e-7 ✓ &nbsp;&nbsp; ≈ 1e-5 investigate &nbsp;&nbsp; &gt; 1e-3 bug
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleCollapse(id) {
+  const btn = event.currentTarget;
+  const content = document.getElementById(id);
+  btn.classList.toggle('open');
+  content.classList.toggle('open');
+}
+
+function updateBV(v) {
+  const bias = Math.round(100 - v * 0.9);
+  const variance = Math.round(v * 0.9);
+  document.getElementById('bias-bar').style.width = bias + '%';
+  document.getElementById('var-bar').style.width = variance + '%';
+  document.getElementById('bias-val').textContent = bias + '%';
+  document.getElementById('var-val').textContent = variance + '%';
+  const label = document.getElementById('bv-label');
+  if (v < 20) label.textContent = 'Underfitting zone: very simple model, high bias, low variance.';
+  else if (v < 40) label.textContent = 'Moderate complexity: bias is falling, variance still manageable.';
+  else if (v < 60) label.textContent = 'Sweet spot: bias and variance balanced. This is what you want.';
+  else if (v < 80) label.textContent = 'Getting complex: variance rising fast. Consider regularization.';
+  else label.textContent = 'Overfitting zone: low bias but high variance. You need regularization.';
+}
+</script>
